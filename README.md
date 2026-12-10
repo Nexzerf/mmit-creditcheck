@@ -1,9 +1,24 @@
-# MMIT Credit Check
+<p align="center">
+  <img src="icons/icon-192.png" width="96" height="96" alt="">
+</p>
+
+<h1 align="center">MMIT Credit Check</h1>
+
+<p align="center">
+  <a href="https://mmit-creditcheck.pncs.space"><img src="https://img.shields.io/badge/Open%20app-mmit--creditcheck.pncs.space-0071e3?style=for-the-badge" alt="Open app"></a>
+</p>
+
+<p align="center"><b><a href="https://mmit-creditcheck.pncs.space">https://mmit-creditcheck.pncs.space</a></b></p>
 
 เว็บตรวจหน่วยกิตและเงื่อนไขจบการศึกษา หลักสูตร MMIT ปรับปรุง 2565
 แปลงมาจากไฟล์ `grade-calculation-65-thai-0.0.7.xlsx` ให้ใช้ง่ายขึ้น รองรับ ไทย / English / 中文 / မြန်မာ
 
-**เว็บ:** https://mmit-creditcheck.pncs.space
+## ติดตั้งเป็นแอป (PWA)
+
+ใช้งานแบบออฟไลน์ได้ และเปิดจากหน้าจอหลักเหมือนแอปทั่วไป
+
+- **Android / Chrome / Edge:** กดเมนู ⚙ ในเว็บ แล้วเลือก "ติดตั้งเป็นแอป" (หรือกดไอคอนติดตั้งในแถบที่อยู่)
+- **iPhone / iPad (Safari):** กดปุ่มแชร์ แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"
 
 ## ทำอะไรได้บ้าง
 

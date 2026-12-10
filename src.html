@@ -2,7 +2,17 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MMIT Credit">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>MMIT credit check</title>
 <meta name="claude:search" content="A graduation credit checker for the MMIT bachelor curriculum (2022 / B.E. 2565). Students tick off courses, enter grades per semester, choose the WIL or IS plan, and see activity-style rings, GPAX, major GPA and every graduation condition. Clean Apple-like light and dark interface in Thai, English, Chinese and Burmese; works like a degree audit or credit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,8 +36,12 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMac
 html[lang=my] body{line-height:1.85}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,4vw)}
-header.nav{position:sticky;top:0;z-index:20;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,4vw,env(safe-area-inset-right,0px)) 0 max(16px,4vw,env(safe-area-inset-left,0px))}
+.steps{margin:14px 0 4px;padding:0;list-style:none;display:grid;gap:12px;counter-reset:st}
+.steps li{display:flex;gap:12px;align-items:flex-start;line-height:1.5}
+.steps li::before{counter-increment:st;content:counter(st);flex:none;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);font-weight:700;font-size:14px;display:grid;place-items:center}
+.steps .ic{color:var(--blue)}
+header.nav{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:10px;height:56px}
 .brand{font-weight:700;font-size:17px;letter-spacing:-.01em;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill{border:0;background:var(--card2);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;min-height:36px;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,background .2s}
@@ -251,6 +265,7 @@ footer{color:var(--ink3);font-size:13px;padding:30px 0 50px;text-align:center}
   .stat{padding:10px 12px;border-radius:14px}.stat b{font-size:22px}.stat small{font-size:12px}.stat em{display:none}
   .tabs{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
   .tabs .seg{max-width:none;background:none;padding:0;border-radius:14px}
+  .tabs{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
   .tabs .seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;min-height:52px;padding:4px 2px;border-radius:14px}
   .tabs .seg button .ic{width:22px;height:22px;margin:0}
   .tabs .seg button[aria-pressed=true]{color:var(--blue)}
@@ -391,6 +406,8 @@ const IC = {
  cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
  award:'<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
  down:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+ phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+ share:'<path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M20 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5"/>',
  chev:'<path d="m6 9 6 6 6-6"/>',
  check:'<path d="M20 6 9 17l-5-5"/>',
  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>'
@@ -574,6 +591,10 @@ Object.assign(T.th, { unmetT: 'ยังไม่ผ่าน', metT: 'ผ่า
 Object.assign(T.en, { unmetT: 'Still open', metT: 'Met ({n})', allMet: 'Every requirement is met', passC: '{k} of {n} courses passed' });
 Object.assign(T.zh, { unmetT: '尚未达成', metT: '已达成（{n}）', allMet: '已满足全部要求', passC: '已通过 {k}/{n} 门' });
 Object.assign(T.my, { unmetT: 'မပြည့်မီသေး', metT: 'ပြည့်မီပြီ ({n})', allMet: 'လိုအပ်ချက်အားလုံး ပြည့်မီပြီ', passC: 'ဘာသာ {n} ခုအနက် {k} ခု အောင်' });
+Object.assign(T.th, { mInst: 'ติดตั้งเป็นแอป', mInstS: 'เปิดจากหน้าจอหลัก ใช้ได้แม้ออฟไลน์', iosT: 'เพิ่มไปยังหน้าจอโฮม', ios1: 'กดปุ่มแชร์ {i} ที่แถบด้านล่างของ Safari', ios2: 'เลื่อนลงแล้วเลือก “เพิ่มไปยังหน้าจอโฮม”', ios3: 'กด “เพิ่ม” ที่มุมขวาบน', installed: 'ติดตั้งแอปแล้ว' });
+Object.assign(T.en, { mInst: 'Install as app', mInstS: 'Open from your home screen, works offline', iosT: 'Add to Home Screen', ios1: 'Tap the Share button {i} in Safari’s toolbar', ios2: 'Scroll down and choose “Add to Home Screen”', ios3: 'Tap “Add” in the top-right corner', installed: 'App installed' });
+Object.assign(T.zh, { mInst: '安装为应用', mInstS: '从主屏幕打开，可离线使用', iosT: '添加到主屏幕', ios1: '点按 Safari 工具栏中的“分享”按钮 {i}', ios2: '向下滚动并选择“添加到主屏幕”', ios3: '点按右上角的“添加”', installed: '已安装应用' });
+Object.assign(T.my, { mInst: 'အက်ပ်အဖြစ် ထည့်သွင်းရန်', mInstS: 'ပင်မစခရင်မှ ဖွင့်နိုင်၊ အော့ဖ်လိုင်းတွင်လည်း သုံးနိုင်', iosT: 'ပင်မစခရင်သို့ ထည့်ရန်', ios1: 'Safari ကိရိယာဘားရှိ မျှဝေရန် ခလုတ် {i} ကို နှိပ်ပါ', ios2: 'အောက်သို့ဆွဲပြီး “Add to Home Screen” ကို ရွေးပါ', ios3: 'ညာဘက်အပေါ်ထောင့်ရှိ “Add” ကို နှိပ်ပါ', installed: 'အက်ပ် ထည့်သွင်းပြီး' });
 const ICN = {1000:['globe','#34aadc'],1100:['book','#007aff'],1110:['user','#5856d6'],1111:['chat','#af52de'],1112:['monitor','#5ac8fa'],1120:['bulb','#ff9500'],1130:['users','#34c759'],1200:['layers','#ff2d55'],1210:['user','#5856d6'],1220:['users','#34c759'],1230:['bulb','#ff9500'],2000:['target','#ff3b30'],2100:['grid','#007aff'],2110:['chart','#5ac8fa'],2120:['folder','#5856d6'],2200:['star','#ff9500'],2210:['bookmark','#ff2d55'],2220:['compass','#34c759'],9000:['sparkle','#af52de']};
 const ICON = new Proxy({}, { get: (o, c) => { const x = ICN[c] || ['circle', '#8e8e93']; return `<span class="tile" style="--c:${x[1]}">${ic(x[0])}</span>`; } });
 let L = 'th';
@@ -930,8 +951,25 @@ function pickSheet(group, keep) {
   else openSheet(h, { type: 'pick', group });
 }
 function filterPick() { const q = ($('pq').value || '').trim().toLowerCase(); $('pickList').querySelectorAll('.pk').forEach(b => b.hidden = q && !b.dataset.s.includes(q)); }
+/* ---------- installable app (PWA) ---------- */
+const inFrame = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (sheetCtx && sheetCtx.type === 'menu') menuSheet(); });
+addEventListener('appinstalled', () => { installEvt = null; toast(t('installed')); });
+const canInstall = () => !inFrame && !isStandalone() && (installEvt || isIOS);
+if ('serviceWorker' in navigator && !inFrame && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+async function installApp() {
+  if (installEvt) { const ev = installEvt; installEvt = null; closeSheet(); try { await ev.prompt(); await ev.userChoice; } catch (e) {} return; }
+  openSheet(`<button class="x" data-close aria-label="close">${ic('x')}</button><h3>${esc(t('iosT'))}</h3>
+    <ol class="steps"><li><span>${esc(t('ios1')).replace('{i}', ic('share'))}</span></li><li><span>${esc(t('ios2'))}</span></li><li><span>${esc(t('ios3'))}</span></li></ol>
+    <button class="btn p" data-close>${esc(t('done'))}</button>`, { type: 'ios' });
+}
 function menuSheet() {
-  const items = [['upload', 'mImp', 'mImpS', 'imp', '#34c759'], ['download', 'mExp', 'mExpS', 'exp', '#007aff'], ['restore', 'mRes', 'mResS', 'res', '#ff9500'], ['trash', 'mReset', 'mResetS', 'reset', '#ff3b30']];
+  const items = [...(canInstall() ? [['phone', 'mInst', 'mInstS', 'inst', '#0071e3']] : []), ['upload', 'mImp', 'mImpS', 'imp', '#34c759'], ['download', 'mExp', 'mExpS', 'exp', '#007aff'], ['restore', 'mRes', 'mResS', 'res', '#ff9500'], ['trash', 'mReset', 'mResetS', 'reset', '#ff3b30']];
   openSheet(`<button class="x" data-close aria-label="close">${ic('x')}</button><h3>${esc(t('menuT'))}</h3><p class="dim" style="margin:4px 0 8px">${ic(cloud ? 'cloud' : 'monitor')} ${esc(cloud ? t('cloud') : t('local'))}</p>` + items.map(([e, a, b, k, c]) => `<button class="mi" data-m="${k}"><span class="tile" style="--c:${c}">${ic(e)}</span><div>${esc(t(a))}<small>${esc(t(b))}</small></div></button>`).join(''), { type: 'menu' });
 }
 function bindSheet() {
@@ -969,6 +1007,7 @@ function bindSheet() {
 
 /* ---------- menu actions ---------- */
 async function menuAct(k) {
+  if (k === 'inst') return installApp();
   if (k === 'imp') { $('fileX').value = ''; $('fileX').click(); }
   if (k === 'res') { $('fileJ').value = ''; $('fileJ').click(); }
   if (k === 'reset') openSheet(`<h3>${esc(t('resetQ'))}</h3><button class="btn d" id="yes">${esc(t('resetY'))}</button><button class="btn s" data-close>${esc(t('cancel'))}</button>`, { type: 'confirm' });
