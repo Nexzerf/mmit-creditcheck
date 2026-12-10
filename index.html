@@ -111,8 +111,8 @@ section.sec{margin:0 0 26px}
 .tag{background:var(--card2);border-radius:6px;padding:1px 7px;white-space:nowrap}
 .tag.w{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange)}
 .row.off{opacity:.45}
-.chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:46%}
-.chip{font-size:12.5px;font-weight:600;border-radius:8px;padding:3px 8px;white-space:nowrap;background:var(--card2);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;align-items:center;align-self:center;max-width:46%}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:24px;font-size:13px;font-weight:700;line-height:1;border-radius:8px;padding:0 8px;white-space:nowrap;background:var(--card2);font-variant-numeric:tabular-nums;flex:none}
 .chip.pass{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
 .chip.fail{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
 .chip.plan{background:none;outline:1.5px dashed color-mix(in srgb,var(--blue) 60%,transparent);color:var(--blue);outline-offset:-1.5px}
@@ -283,7 +283,7 @@ footer{color:var(--ink3);font-size:13px;padding:30px 0 50px;text-align:center}
   .row .em{grid-row:1 / span 2}
   .row .nm{grid-column:2 / 4;font-size:15px}
   .row .meta{grid-column:2;margin-top:0}
-  .row .chips{grid-column:3;grid-row:2;max-width:none}
+  .row .chips{grid-column:3;grid-row:2;max-width:none;align-self:center}
 }
 /* ---- dropdown ---- */
 .dd{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:0 12px 0 14px;min-height:44px;font-size:16px;font-weight:500;color:var(--ink);text-align:left;transition:background .2s,box-shadow .25s,transform .25s cubic-bezier(.32,.72,0,1)}
@@ -732,7 +732,7 @@ function statusIcon(att) {
   const last = att[att.length - 1];
   if (isFail(last)) return ic('x-c', 'st-bad'); if (last.g === 'W') return ic('undo', 'st-none'); if (last.g === 'V') return ic('eye', 'st-none'); return ic('clock', 'st-none');
 }
-const chip = (a, owner, ns) => `<span class="chip ${a.p ? 'plan' : isPass(a) ? 'pass' : isFail(a) ? 'fail' : ''} ${owner && isNew(ns || 'view', owner + '|' + a.s + '|' + a.g + '|' + (a.p ? 1 : 0)) ? 'new' : ''}">${esc(a.s)} · ${esc(a.g)}</span>`;
+const chip = (a, owner, ns) => `<span class="chip ${a.p ? 'plan' : isPass(a) ? 'pass' : isFail(a) ? 'fail' : ''} ${owner && isNew(ns || 'view', owner + '|' + a.s + '|' + a.g + '|' + (a.p ? 1 : 0)) ? 'new' : ''}" title="${esc(semLabel(a.s))}">${esc(a.g)}</span>`;
 const LARGE = new Set([1200, 1210, 1220, 1230, 2220]);
 const parentOf = c => { let p = null; for (const g of E.GROUPS) if (g.code !== c && E.inRange(c, g.code) && (!p || g.code > p)) p = g.code; return p; };
 const kids = c => E.GROUPS.filter(g => parentOf(g.code) === c).map(g => g.code);
