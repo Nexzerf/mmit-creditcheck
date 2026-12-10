@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMIT credit check</title>
+<meta name="claude:search" content="A graduation credit checker for the MMIT bachelor curriculum (2022 / B.E. 2565). Students tick off courses, enter grades per semester, choose the WIL or IS plan, and see activity-style rings, GPAX, major GPA and every graduation condition. Clean Apple-like light and dark interface in Thai, English, Chinese and Burmese; works like a degree audit or credit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and premium
+   IDEA a fitness-ring style health check for a degree: rings close as credits are earned
+   PICTURE three concentric credit rings (total, general education, specialization) with the live total in the centre
+   COLOUR Apple neutrals (#f5f5f7 / black), ring red #fa114f, green #5ac800, cyan #00b8d9, blue #0071e3 for actions
+   TYPE SF system stack with Inter, Noto Sans Thai and Noto Sans Myanmar fallbacks
+   LAYOUT laptop: rings left, status and figures right, tabs below; phone: title, rings, figures, tabs stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#f5f5f7,#2c2c2e);--ink:light-dark(#1d1d1f,#f5f5f7);--ink2:light-dark(#6e6e73,#a1a1a6);--ink3:light-dark(#86868b,#8e8e93);
+--line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12));--blue:light-dark(#0071e3,#2997ff);--green:light-dark(#1f9d3a,#30d158);--orange:light-dark(#c25e00,#ff9f0a);--red:light-dark(#e0263a,#ff453a);
+--r1:#fa114f;--r2:light-dark(#4cb800,#a6ff00);--r3:light-dark(#00a9c7,#1eeaef);--glass:light-dark(rgba(255,255,255,.72),rgba(22,22,23,.72));--shadow:light-dark(0 1px 2px rgba(0,0,0,.04),0 0 0 transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Noto Sans Thai","Noto Sans Myanmar","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html[lang=my] body{line-height:1.85}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,4vw)}
+header.nav{position:sticky;top:0;z-index:20;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:10px;height:56px}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.01em;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{border:0;background:var(--card2);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500;min-height:36px;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,background .2s}
+.pill:active{transform:scale(.96)}
+.hero{padding:28px 0 8px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;letter-spacing:-.025em;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.lede{color:var(--ink2);margin:0 0 22px;font-size:17px}
+.top{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:stretch}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.ringbox{display:grid;place-items:center;position:relative}
+.ringbox svg{width:100%;max-width:300px;height:auto;display:block}
+.ringwrap{position:relative;width:100%;display:grid;place-items:center}
+.ringc{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+.ringc{color:var(--ink3)}
+.ringc .ic{width:19%;height:19%;stroke-width:1.8;opacity:.75}
+.tot{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-bottom:4px}
+.tot b{font-size:38px;font-weight:700;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.tot>span{font-size:17px;font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums}
+.tot .tl{flex-basis:100%;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);margin-top:4px}
+.tot .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.lrows{display:grid;gap:8px}
+.legend{display:grid;gap:8px;margin-top:14px;width:100%}
+.lrows>div{display:flex;align-items:center;gap:10px;font-size:14px}
+.lrows i{width:10px;height:10px;border-radius:50%;flex:none}
+.lrows span{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.status{display:flex;flex-direction:column;gap:16px}
+.headline{font-size:clamp(22px,3vw,28px);font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:0}
+.sub2{color:var(--ink2);margin:-8px 0 0;font-size:15px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border-radius:12px;padding:3px;position:relative;isolation:isolate}
+.seg button{border:0;background:none;padding:9px 8px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink2);transition:color .25s;min-height:40px;z-index:1}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:3px;border-radius:9px;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .45s cubic-bezier(.32,.72,0,1),width .45s;z-index:0}
+:root[data-theme=dark] .seg .thumb{background:#636366}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .seg .thumb{background:#636366}}
+.warn{background:color-mix(in srgb,var(--orange) 14%,transparent);color:var(--ink);border-radius:14px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--card2);border-radius:16px;padding:14px}
+.stat small{display:block;color:var(--ink2);font-size:13px}
+.stat b{display:block;font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat em{font-style:normal;font-size:13px;color:var(--ink3)}
+.ok{color:var(--green)}.bad{color:var(--red)}
+.tabs{position:sticky;top:56px;z-index:15;background:var(--bg);padding:14px 0 10px}
+.tabs .seg{max-width:560px;margin:0 auto}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:0 14px;margin:4px 0 16px;min-height:46px}
+.search input{border:0;background:none;outline:0;flex:1;font-size:16px;padding:10px 0}
+section.sec{margin:0 0 26px}
+.sechead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:6px 4px 12px}
+.sechead h2{font-size:24px;letter-spacing:-.02em;margin:0;line-height:1.2}
+.sechead .bar{flex:1 1 200px;max-width:360px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start}
+.block+.block{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.bh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.bh h3{font-size:17px;margin:0;letter-spacing:-.01em;line-height:1.3}
+.bh .need{font-size:13px;color:var(--ink2);white-space:nowrap}
+.sub .bh h3{font-size:15px;color:var(--ink2);font-weight:600}
+.bar{height:8px;border-radius:99px;background:var(--card2);position:relative;overflow:hidden;margin:4px 0 10px}
+.bar i{position:absolute;inset:0;border-radius:99px;transform:translateX(-100%);will-change:transform}
+.bar .pl{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--blue) 45%,transparent) 0 5px,color-mix(in srgb,var(--blue) 25%,transparent) 5px 10px)}
+.bar .cu{background:var(--blue)}.bar.done .cu{background:var(--green)}
+.barnum{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:10px 8px;margin:0 -8px;border-radius:12px;transition:background .25s,transform .3s cubic-bezier(.32,.72,0,1);width:calc(100% + 16px)}
+.row:hover{background:var(--card2)}.row:active{transform:scale(.985)}
+.row .em{font-size:20px;width:26px;text-align:center;flex:none}
+.row .tx{flex:1}
+.row .nm{display:block;font-weight:500;line-height:1.35}
+.row .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;font-size:12.5px;color:var(--ink2)}
+.tag{background:var(--card2);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.tag.w{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange)}
+.row.off{opacity:.45}
+.chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:46%}
+.chip{font-size:12.5px;font-weight:600;border-radius:8px;padding:3px 8px;white-space:nowrap;background:var(--card2);font-variant-numeric:tabular-nums}
+.chip.pass{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.chip.fail{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.chip.plan{background:none;outline:1.5px dashed color-mix(in srgb,var(--blue) 60%,transparent);color:var(--blue);outline-offset:-1.5px}
+.add{border:0;background:color-mix(in srgb,var(--blue) 10%,transparent);color:var(--blue);font-weight:600;border-radius:12px;padding:11px 14px;width:100%;margin-top:8px;min-height:44px;transition:transform .15s}
+.add:active{transform:scale(.98)}
+.empty{color:var(--ink3);font-size:14px;padding:6px 0}
+.chart{display:flex;align-items:flex-end;gap:8px;height:190px;padding-top:24px;overflow-x:auto}
+.col{flex:1 0 44px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.col .v{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.col .b{width:100%;max-width:46px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--r3),var(--blue));min-height:4px}
+.col small{font-size:12px;color:var(--ink2);white-space:nowrap}
+.semgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px}
+.semline{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.semline:first-of-type{border-top:0}
+.chk{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:4px 16px;align-items:center;font-size:14px}
+.chk .h{font-size:12.5px;color:var(--ink2);font-weight:600;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.chk .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chk .c{padding:8px 0;border-bottom:1px solid var(--line)}
+.chk .c.n{padding-left:0}
+.lg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:14px}
+.lg b{white-space:nowrap}
+.dim{color:var(--ink2);font-size:14px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.36);opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.32,.72,0,1);z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:min(600px,100%);max-height:88vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:10px 22px calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,105%);transition:transform .55s cubic-bezier(.32,.72,0,1),height .42s cubic-bezier(.32,.72,0,1);z-index:41;overscroll-behavior:contain}
+.sheet.on{transform:translate(-50%,0)}
+@media(min-width:700px){.sheet{bottom:50%;border-radius:24px;transform:translate(-50%,calc(50% + 40px)) scale(.94);opacity:0;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .28s ease,height .42s cubic-bezier(.32,.72,0,1);pointer-events:none}.sheet.on{transform:translate(-50%,50%) scale(1);opacity:1;pointer-events:auto}}
+.grab{width:38px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheet h3{font-size:22px;margin:0 0 4px;letter-spacing:-.02em;line-height:1.25}
+.x{float:right;border:0;background:var(--card2);width:32px;height:32px;border-radius:50%;font-size:15px}
+.lbl{font-size:13px;font-weight:600;color:var(--ink2);margin:18px 0 8px}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.gb{border:0;background:var(--card2);border-radius:12px;min-height:48px;font-weight:700;font-size:16px;transition:transform .25s cubic-bezier(.32,.72,0,1),background .25s,color .25s,opacity .25s}
+.gb:active{transform:scale(.94)}.gb:hover{background:color-mix(in srgb,var(--blue) 14%,var(--card2))}
+.gb.sel{background:var(--blue);color:#fff}
+.gb[disabled]{opacity:.35;cursor:default}
+.semsel{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.semsel .seg{flex:1 1 220px}
+.fld{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px}
+.fld{width:100%}
+.tog{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:15px}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:99px;background:var(--card2);position:relative;transition:background .25s;flex:none;border:1px solid var(--line);margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(20px)}
+.att{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.att .del{margin-left:auto;border:0;background:none;color:var(--red);font-size:14px;font-weight:600;padding:8px;min-height:40px}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-weight:600;min-height:48px;width:100%;margin-top:10px;transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.p{background:var(--blue);color:#fff}.btn.s{background:var(--card2)}.btn.d{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+.mi{display:flex;gap:14px;align-items:center;width:100%;border:0;background:none;padding:14px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:16px}
+.mi span{font-size:22px}.mi small{display:block;color:var(--ink2);font-size:13px}
+.pick{max-height:52vh;overflow:auto;margin-top:8px}
+.pk{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:11px 4px;border-bottom:1px solid var(--line)}
+.pk .ck{margin-left:auto;font-size:18px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,calc(100% + 40px));opacity:0;background:light-dark(#1d1d1f,#f5f5f7);color:light-dark(#fff,#1d1d1f);border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;font-size:14px;font-weight:500;z-index:60;transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3s;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast button{border:0;background:rgba(127,127,127,.25);color:inherit;border-radius:9px;padding:6px 10px;font-weight:600}
+footer{color:var(--ink3);font-size:13px;padding:30px 0 50px;text-align:center}
+.ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em;flex:none;display:inline-block}
+.tile{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--c);color:#fff;flex:none;vertical-align:middle;margin-right:4px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.12)}
+.tile .ic{width:17px;height:17px;stroke-width:2.2;vertical-align:0}
+.sechead h2 .tile{width:34px;height:34px;border-radius:10px}.sechead h2 .tile .ic{width:20px;height:20px}
+.lbl .tile{width:22px;height:22px;border-radius:6px}.lbl .tile .ic{width:14px;height:14px}
+.st-ok{color:var(--green)}.st-plan{color:var(--blue)}.st-bad{color:var(--red)}.st-none{color:var(--ink3)}.st-add{color:var(--blue)}
+.row .em .ic{width:24px;height:24px}
+.brand{display:flex;align-items:center;gap:8px}
+.headline .ic{width:1.05em;height:1.05em;margin-right:8px;vertical-align:-.12em}
+.seg button .ic{width:17px;height:17px;margin-right:6px;vertical-align:-.25em}
+.warn .ic{color:var(--orange);margin-top:2px}
+.x .ic{width:16px;height:16px;vertical-align:-.15em}
+.mi .tile{width:34px;height:34px;border-radius:9px}.mi .tile .ic{width:19px;height:19px}
+.add .ic{margin-right:4px}
+.pk .ck .ic{width:24px;height:24px}
+.search .ic{color:var(--ink3)}
+
+/* ---- motion system ---- */
+.arc{transition:stroke-dasharray 1.4s cubic-bezier(.22,1,.36,1),stroke-opacity .5s ease}
+.bar i{transition:transform 1.1s cubic-bezier(.22,1,.36,1),background-color .5s ease}
+.col .trk{flex:1;width:100%;max-width:46px;position:relative;overflow:hidden}
+.col .b{position:absolute;inset:0;max-width:none;transform:translateY(100%);transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
+#view.leave{opacity:0;transform:translateX(var(--dx));transition:opacity .16s cubic-bezier(.4,0,1,1),transform .16s cubic-bezier(.4,0,1,1)}
+#view.enter{animation:viewIn .55s cubic-bezier(.22,1,.36,1) both}
+#view.enter>*{animation:up .6s cubic-bezier(.22,1,.36,1) both}
+#view.enter>*:nth-child(2){animation-delay:.04s}#view.enter>*:nth-child(3){animation-delay:.08s}#view.enter>*:nth-child(4){animation-delay:.12s}#view.enter>*:nth-child(5){animation-delay:.16s}
+@keyframes viewIn{from{opacity:0;transform:translateX(var(--dx))}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.chip.new{animation:pop .55s cubic-bezier(.34,1.56,.64,1)}
+.em.chg .ic{animation:pop .55s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.swap{animation:swap .5s cubic-bezier(.22,1,.36,1)}
+@keyframes swap{from{opacity:0;transform:translateY(8px)}}
+.collapse{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s cubic-bezier(.32,.72,0,1),opacity .35s ease,margin .5s cubic-bezier(.32,.72,0,1)}
+.collapse>div{overflow:hidden;min-height:0}
+.collapse.gone{grid-template-rows:0fr;opacity:0;margin-top:-16px}
+.sheet.opening>*:not(.grab){animation:up .55s cubic-bezier(.22,1,.36,1) both}
+.sheet.opening>*:nth-child(3){animation-delay:.02s}.sheet.opening>*:nth-child(4){animation-delay:.04s}.sheet.opening>*:nth-child(5){animation-delay:.06s}.sheet.opening>*:nth-child(6){animation-delay:.08s}.sheet.opening>*:nth-child(7){animation-delay:.1s}.sheet.opening>*:nth-child(8){animation-delay:.12s}.sheet.opening>*:nth-child(9){animation-delay:.14s}.sheet.opening>*:nth-child(n+10){animation-delay:.16s}
+.att.new{animation:rowIn .5s cubic-bezier(.22,1,.36,1)}
+@keyframes rowIn{from{opacity:0;transform:translateY(-8px)}}
+.gb.just{animation:selIn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes selIn{from{transform:scale(.84)}}
+.gb:not([disabled]):active{transform:scale(.92)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+
+/* ---- accordion ---- */
+.acc{padding:0;overflow:hidden}
+.acc-h{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:16px 18px;min-height:64px;transition:background .2s}
+.acc-h:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.acc-h:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.acc-h .tile{width:34px;height:34px;border-radius:10px;margin:0}.acc-h .tile .ic{width:19px;height:19px}
+.acc-t{flex:1;display:grid;gap:4px}
+.acc-t b{font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.acc-t small{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.acc-t .bar{margin:2px 0 0;height:6px}
+.acc-c{width:18px;height:18px;color:var(--ink3);transition:transform .4s cubic-bezier(.32,.72,0,1);flex:none}
+.acc.open>.acc-h .acc-c{transform:rotate(180deg)}
+.acc-b{overflow:hidden;transition:height .38s cubic-bezier(.32,.72,0,1)}
+.acc:not(.open)>.acc-b{height:0}
+.acc-in{padding:0 18px 16px;transition:opacity .3s ease,transform .38s cubic-bezier(.32,.72,0,1)}
+.acc:not(.open) .acc-in{opacity:0;transform:translateY(-6px)}
+.accs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;align-items:start}
+.sechead h2{font-size:20px}
+/* ---- checklist ---- */
+.sum{display:flex;align-items:center;gap:16px}
+.sum b{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.sum .bar{flex:1;height:10px;margin:0}
+.cr{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.cr:first-child{border-top:0}
+.cr .ic{width:22px;height:22px;flex:none}
+.cr .nm{flex:1;line-height:1.35}.cr .nm small{display:block;color:var(--ink3);font-size:12.5px}
+.cr .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.cr .v small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px}
+.stack{display:grid;gap:12px}
+@media(max-width:700px){
+  header.nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .ddm{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .hero{padding:14px 0 6px}
+  h1{font-size:24px;margin:0 0 12px}
+  .lede{display:none}
+  .top{gap:10px}
+  .card{padding:16px;border-radius:20px}
+  .acc{padding:0}
+  .ringbox{grid-template-columns:118px minmax(0,1fr);gap:16px;align-items:center;justify-items:stretch}
+  .ringwrap{width:118px}
+  .ringbox svg{max-width:118px}
+  .tot b{font-size:30px}
+  .lrows{gap:5px}
+  .legend{margin-top:0;gap:6px}.lrows>div{font-size:13px;gap:8px}
+  .status{gap:12px}
+  .headline{font-size:20px}.sub2{font-size:14px;margin-top:-6px}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .stat{padding:10px 12px;border-radius:14px}.stat b{font-size:22px}.stat small{font-size:12px}.stat em{display:none}
+  .tabs{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:30;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+  .tabs .seg{max-width:none;background:none;padding:0;border-radius:14px}
+  .tabs .seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:600;min-height:52px;padding:4px 2px;border-radius:14px}
+  .tabs .seg button .ic{width:22px;height:22px;margin:0}
+  .tabs .seg button[aria-pressed=true]{color:var(--blue)}
+  .tabs .seg .thumb{top:0;bottom:0;left:0;width:calc(100% / 3)!important;border-radius:14px;background:color-mix(in srgb,var(--blue) 11%,transparent)!important;box-shadow:none}
+  main.wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+  .sheet{transition:transform .5s cubic-bezier(.32,.72,0,1);box-shadow:0 200px 0 0 var(--card)}
+  .search{margin-top:8px}
+  section.sec{margin-bottom:18px}
+  .sechead{margin:4px 2px 10px}
+  .acc-h{padding:14px 16px}.acc-in{padding:0 16px 14px}
+  .sum b{font-size:34px}
+  .row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:center;padding:9px 8px}
+  .row .tx{display:contents}
+  .row .em{grid-row:1 / span 2}
+  .row .nm{grid-column:2 / 4;font-size:15px}
+  .row .meta{grid-column:2;margin-top:0}
+  .row .chips{grid-column:3;grid-row:2;max-width:none}
+}
+/* ---- dropdown ---- */
+.dd{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:0 12px 0 14px;min-height:44px;font-size:16px;font-weight:500;color:var(--ink);text-align:left;transition:background .2s,box-shadow .25s,transform .25s cubic-bezier(.32,.72,0,1)}
+.dd:hover{background:color-mix(in srgb,var(--ink) 5%,var(--card2))}
+.dd:active{transform:scale(.97)}
+.dd:focus-visible,.dd[aria-expanded=true]{outline:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 28%,transparent);border-color:color-mix(in srgb,var(--blue) 60%,transparent)}
+.dd .dd-v{white-space:nowrap;line-height:1.7}
+.dd .dd-c{width:16px;height:16px;color:var(--ink3);margin-left:6px;stroke-width:2.4;transition:transform .4s cubic-bezier(.32,.72,0,1)}
+.dd[aria-expanded=true] .dd-c{transform:rotate(180deg)}
+.dd.full{display:flex;width:100%}.dd.full .dd-c{margin-left:auto}
+.dd.pill{border:0;border-radius:999px;min-height:36px;font-size:14px;padding:0 12px 0 12px;gap:8px}
+.dd.pill .dd-c{margin-left:2px;width:14px;height:14px}
+.ddm{position:fixed;z-index:80;min-width:180px;max-width:calc(100vw - 24px);overflow:auto;overscroll-behavior:contain;padding:6px;border-radius:16px;background:light-dark(rgba(255,255,255,.9),rgba(44,44,46,.9));backdrop-filter:saturate(180%) blur(28px);-webkit-backdrop-filter:saturate(180%) blur(28px);box-shadow:0 12px 40px rgba(0,0,0,.18),0 2px 8px rgba(0,0,0,.08),0 0 0 .5px var(--line);opacity:0;transform:scale(.92) translateY(-6px);pointer-events:none;transition:opacity .16s ease,transform .2s cubic-bezier(.4,0,1,1)}
+.ddm.up{transform:scale(.92) translateY(6px)}
+.ddm.on{opacity:1;transform:none;pointer-events:auto;transition:opacity .22s ease,transform .45s cubic-bezier(.32,.72,0,1)}
+.ddo{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;color:var(--ink);padding:9px 10px 9px 12px;border-radius:10px;font-size:15px;text-align:left;min-height:42px;transition:background .15s}
+.ddo span{flex:1;line-height:1.75;padding:1px 0}.ddo small{line-height:1.4}.ddo small{display:block;font-size:12.5px;color:var(--ink2);font-weight:400}
+.ddo:hover,.ddo:focus-visible{background:color-mix(in srgb,var(--blue) 12%,transparent);outline:0}
+.ddo[aria-selected=true]{font-weight:600}
+.ddo .ddk{color:var(--blue);width:18px;height:18px;stroke-width:2.6}
+.ddm.on .ddo{animation:ddIn .4s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i) * 16ms)}
+@keyframes ddIn{from{opacity:0;transform:translateY(-4px)}}
+.ddm,.sheet,.pick{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 22%,transparent) transparent}
+.ddm::-webkit-scrollbar,.sheet::-webkit-scrollbar,.pick::-webkit-scrollbar{width:8px}
+.ddm::-webkit-scrollbar-thumb,.sheet::-webkit-scrollbar-thumb,.pick::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 22%,transparent);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+.ddm::-webkit-scrollbar-track,.sheet::-webkit-scrollbar-track,.pick::-webkit-scrollbar-track{background:transparent}
+@media(min-width:700px){.grab{display:none}}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.ringbox svg{max-width:210px}.chips{max-width:40%}}
+@media(max-width:420px){#brand{display:none}.ringc b{font-size:34px}.chk{grid-template-columns:minmax(0,1fr) auto auto;}.chk .hide{display:none}.brand{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <div class="brand"><span class="tile" style="--c:#0071e3"><svg class="ic"><use href="#i-cap"/></svg></span><span id="brand">MMIT</span></div>
+  <span id="langSlot"></span>
+  <button class="pill" id="menuBtn" aria-label="Menu"><svg class="ic"><use href="#i-settings"/></svg></button>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1 id="h1"></h1>
+    <p class="lede" id="lede"></p>
+    <div class="top">
+      <div class="card ringbox">
+        <div class="ringwrap">
+          <svg viewBox="0 0 240 240" id="rings" aria-hidden="true"></svg>
+          <div class="ringc"><svg class="ic"><use href="#i-cap"/></svg></div>
+        </div>
+        <div class="legend"><div class="tot"><b id="ringNum">0</b><span id="ringOf">/ 126</span><small class="tl"><span class="dot" style="background:var(--r1)"></span><span id="totLbl"></span></small></div><div class="lrows" id="legend"></div></div>
+      </div>
+      <div class="card status">
+        <p class="headline" id="headline"></p>
+        <p class="sub2" id="subline"></p>
+        <div><div class="lbl" id="planLbl" style="margin-top:0"></div><div class="seg" id="planSeg"></div></div>
+        <div id="planWarn" class="collapse"><div><div class="warn" id="warnBox"></div></div></div>
+        <div class="stats" id="stats"></div><div class="ddm" id="ddm" role="listbox"></div>
+      </div>
+    </div>
+  </div>
+  <div class="tabs"><div class="seg" id="tabSeg"></div></div>
+  <div id="view"></div>
+  <footer id="foot"></footer>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"><span id="toastTx"></span><button id="toastBtn" hidden></button></div>
+<input type="file" id="fileX" accept=".xlsx,.xlsm" hidden>
+<input type="file" id="fileJ" accept=".json,application/json" hidden>
+
+<script>
+{
+const D = {"groups":[[1000,"General Education",30,30],[1100,"General Education - Required",21,21],[1110,"Learner Person",15,15],[1111,"English 4",3,3],[1112,"Learner Person - Selected",3,3],[1120,"Innovative Co-creator",3,3],[1130,"Active Citizen",3,3],[1200,"General Education - Elective",9,9],[1210,"Learner Person",0,0],[1220,"Active Citizen",0,0],[1230,"Innovative Co-creator",0,0],[2000,"Field of Specialization",90,90],[2100,"Core Courses",33,33],[2110,"208262 or 954241",3,3],[2120,"Others",30,30],[2200,"Major Courses",57,57],[2210,"Major Required Courses",39,33],[2220,"Major Electives",18,24],[9000,"Free Electives",6,6]],"subjects":[["001101","Fundamental English 1",3,1110,100,"AF",""],["001102","Fundamental English 2",3,1110,100,"AF",""],["001201","Critical Reading and Effective Writing",3,1110,200,"AF",""],["001202","English in Professional Contexts",3,1111,200,"AF",""],["001229","English for Media Arts",3,1111,200,"AF",""],["204100","Information Technology and Modern Life",3,1112,100,"AF",""],["953111","Software for Everyday Life",3,1112,100,"AF",""],["011151","Reasoning",3,1120,100,"AF",""],["013110","Psychology and Daily Life",3,1120,100,"AF",""],["159100","Modern World in Everyday Life",3,1120,100,"AF",""],["703103","Introduction to Entrepreneurship and Business",3,1120,100,"AF",""],["140104","Citizenship",3,1130,100,"AF",""],["009103","Information Leteracy and Information Presentation",3,1210,100,"AF",""],["011269","Philosophy of Sufficiency Economy",3,1210,200,"AF",""],["057122","Swimming for Life and Exercise",1,1210,100,"AF",""],["057127","Badminton for Life and Exercise",1,1210,100,"AF",""],["176104","Rights and Duties of Citizen in Digital Age",3,1210,100,"AF",""],["702101","Finance for Daily Life",3,1210,100,"AF",""],["851100","Introduction to Communication",3,1210,100,"AF",""],["888102","Big Data for Business",3,1210,100,"AF",""],["050113","Locality in Globalization",3,1220,100,"AF",""],["103271","Music Appreciation",3,1220,200,"AF",""],["109100","Man and Art",3,1220,100,"AF",""],["109115","Life and Aesthetics",3,1220,100,"AF",""],["127100","Politics in Everyday Life",3,1220,100,"AF",""],["154100","Introduction to Geography",3,1220,100,"AF",""],["154104","Environmental Conservation",3,1220,100,"AF",""],["159151","Lanna Society and Culture",3,1220,100,"AF",""],["201192","Doi Suthep Study",1,1220,100,"SU",""],["357110","Insects and Mankind",3,1220,100,"AF",""],["602102","Life and Alternative Energy",3,1220,100,"AF",""],["951100","Modern Life and Animation",3,1220,100,"AF",""],["012173","Descriptive Study of Religion",3,1230,100,"AF",""],["050104","Man and the Modern World",3,1230,100,"AF",""],["176100","Law and Modern World",3,1230,100,"AF",""],["201116","Science and Global Warming",3,1230,100,"AF",""],["201190","Critical Thinking, Problem Solving and Science Communication",3,1230,100,"AF",""],["204123","Introduction to Data Science",3,1230,100,"AF",""],["368100","Starting an Agribusiness in a Changing World",3,1230,100,"AF",""],["603200","Packaging in Daily Life",3,1230,200,"AF",""],["610112","Food Product Innovation",3,1230,100,"AF",""],["888107","Business Startup on Digital Platform",3,1230,100,"AF",""],["208262","Elementary Statistics for Science and Technology",3,2110,200,"AF",""],["954241","Art of Computing",3,2110,200,"AF",""],["954100","Information System for Organization Management",3,2120,100,"AF",""],["954140","Information Technology Literacy",3,2120,100,"AF",""],["954142","Fundamental Computer Programming for Modern Management",3,2120,100,"AF",""],["954143","Data Management",3,2120,100,"AF",""],["954170","Elementary Business Process Modeling",3,2120,100,"AF",""],["954230","Financial Tracking in Digital Business",3,2120,200,"AF",""],["954231","Human Capital Management in Digital Business",3,2120,200,"AF",""],["954244","System Analysis and Design for Modern Management",3,2120,200,"AF",""],["954246","Advanced Computer Programming for Modern Management",3,2120,200,"AF",""],["954248","Information and Communication Technology",3,2120,200,"AF",""],["954310","Information Systems for Enterprise Resource Planning",3,2210,300,"AF",""],["954340","Enterprise Database Design and Applications",3,2210,300,"AF",""],["954346","Application Development for Business Sector",3,2210,300,"AF",""],["954365","Knowledge Management System",3,2210,300,"AF",""],["954370","Analysis and Design in Materials Management Module",3,2210,300,"AF",""],["954374","Sales and Distribution for Digital Market",3,2210,300,"AF",""],["954381","Preparation for Work Integrated Learning",3,2210,300,"SU",""],["954389","Job Training",3,2210,300,"SU","IS"],["954416","Information Systems for Supply Chain and Customer Relationship Management",3,2210,400,"AF",""],["944490","Informatics Research Methodology",3,2210,400,"AF",""],["954484","Work Integrated Learning 1",6,2210,400,"SU","WIL"],["954485","Work Integrated Learning 2",6,2210,400,"SU","WIL"],["954499","Independent Study",3,2210,400,"SU","IS"],["954316","Technology Application in Supply Chain",3,2220,300,"AF",""],["954321","Operations and Service for E-Service",3,2220,300,"AF",""],["954322","Technology in Call Center Management",3,2220,300,"AF",""],["954324","Information and Communication Technology for E-Tourism",3,2220,300,"AF",""],["954326","Information Technology in Event Management",3,2220,300,"AF",""],["954344","Computer Networks and Database Security for Organization",3,2220,300,"AF",""],["954347","E-Commerce",3,2220,300,"AF",""],["954348","Web Programming",3,2220,300,"AF",""],["954371","Analysis and Design in Production Planning Module",3,2220,300,"AF",""],["954375","Analysis and Design in Enterprise Asset and Customer Service",3,2220,300,"AF",""],["954410","Information Technology Application in Lean Transformation",3,2220,400,"AF",""],["954411","Using Information Technology to Develop Key Performance Indicators for Business",3,2220,400,"AF",""],["954412","Industrial Excellence Model",3,2220,400,"AF",""],["954413","Decision Making in Information Technology Investment and Organizational Management",3,2220,400,"AF",""],["954414","Preliminary Simulations on Logistics Activities",3,2220,400,"AF",""],["954415","Introduction to Quantitative Business Problems Analysis",3,2220,400,"AF",""],["954417","Information System for Maintenance",3,2220,400,"AF",""],["954421","Mobile Device in Business Operation",3,2220,400,"AF",""],["954422","Customer Relationship Management and Supplier Relationship Management in E-Tourism",3,2220,400,"AF",""],["954423","Service Innovation for Competitiveness",3,2220,400,"AF",""],["954424","Introduction to E-Tourism business",3,2220,400,"AF",""],["954425","Marketing Analytics in Hospitality and Tourism Industry",3,2220,400,"AF",""],["954426","Introduction to E-Service",3,2220,400,"AF",""],["954430","Digital Business Ecosystem",3,2220,400,"AF",""],["954433","Service and Operation in E-Tourism",3,2220,400,"AF",""],["954440","Enterprise Portal Application Development",3,2220,400,"AF",""],["954442","Cloud Computing",3,2220,400,"AF",""],["954443","Multimedia for Digital Business",3,2220,400,"AF",""],["954444","ERP Programming",3,2220,400,"AF",""],["954445","Healthcare Information Systems",3,2220,400,"AF",""],["954447","Client -Side Scripting",3,2220,400,"AF",""],["954448","Web Service for Enterprise Systems",3,2220,400,"AF",""],["954449","Rapid Application Development",3,2220,400,"AF",""],["954461","Information Technology for Knowledge Creation",3,2220,400,"AF",""],["954462","Knowledge Engineering and Information Technology Application",3,2220,400,"AF",""],["954463","Information Technology for Learning Organization",3,2220,400,"AF",""],["954464","Information Technology for Knowledge Worker Management",3,2220,400,"AF",""],["954466","Digital Business and Service Psychology",3,2220,400,"AF",""],["954467","Research Development for Workforce in a Digital Age",3,2220,400,"AF",""],["954468","Introduction to Intellectual Capital Management",3,2220,400,"AF",""],["954471","Business Data Mining",3,2220,400,"AF",""],["954472","Business Data Visualization",3,2220,400,"AF",""],["954473","Enterprise Resource Planning Configuration",3,2220,400,"AF",""],["954474","Digital Data Gathering",3,2220,400,"AF",""],["954477","Information Technology for Production System",3,2220,400,"AF",""],["954491","Selected Topics in Modern Management and Information Technology",3,2220,400,"AF",""],["954494","Selected Topics in Work Integrated Learning 1",3,2220,400,"AF",""],["954495","Selected Topics in Work Integrated Learning 2",3,2220,400,"AF",""],["954496","Selected Topics in Work Integrated Learning 3",3,2220,400,"AF",""],["954497","Selected Topics in Work Integrated Learning 4",3,2220,400,"AF",""]],"grades":[["A",4,"AF",true,true],["B",3,"AF",true,true],["B+",3.5,"AF",true,true],["C",2,"AF",true,true],["C+",2.5,"AF",true,true],["D",1,"AF",true,true],["D+",1.5,"AF",true,true],["F",0,"AF",true,false],["S",null,"SU",false,true],["U",null,"SU",false,false],["V",null,"",false,false],["W",null,"",false,false],["X",null,"",false,true]]};
+/* MMIT65 calculation engine — mirrors grade-calculation-65-thai-0.0.7.xlsx formulas.
+   state = { plan:'WIL'|'IS'|'', att:{code:[{s:'1/1',g:'A',p:false}]}, free:[{id,code,name,credit,att:[...]}] } */
+function makeEngine(D) {
+  const SUB = {}; D.subjects.forEach(r => SUB[r[0]] = { code: r[0], name: r[1], credit: r[2], group: r[3], mode: r[4], type: r[5], plan: r[6] });
+  const GR = {}; D.grades.forEach(r => GR[r[0]] = { g: r[0], point: r[1], type: r[2], isCal: r[3], isKeep: r[4] });
+  // planning grades exist only as xA..xF, xS, xU (no xV/xW/xX in the workbook) -> anything else is unknown
+  const gOf = a => { const g = GR[a.g]; return !g || (a.p && !g.type) ? null : g; };
+  const GROUPS = D.groups.map(r => ({ code: r[0], name: r[1], WIL: r[2], IS: r[3] }));
+  // Excel: upper = code + 10^(count of "0" in code)
+  const upper = c => c + Math.pow(10, String(c).split('').filter(x => x === '0').length);
+  const inRange = (grp, c) => grp >= c && grp < upper(c);
+  const SEMS = []; for (let y = 1; y <= 10; y++) for (let t = 1; t <= 3; t++) SEMS.push(y + '/' + t);
+  const round2 = x => Number(Math.round(Number(x.toPrecision(15)) + 'e2') + 'e-2');
+
+  function rows(st) {
+    const out = [];
+    for (const code in (st.att || {})) {
+      const s = SUB[code]; if (!s) continue;
+      const credit = (s.plan && s.plan !== st.plan) ? 0 : s.credit; // plan-specific course outside chosen plan => no credit
+      out.push({ code, credit, group: s.group, mode: s.mode, att: st.att[code] || [] });
+    }
+    for (const f of (st.free || [])) out.push({ code: f.code, credit: +f.credit || 0, group: 9000, mode: 0, att: f.att || [] });
+    return out;
+  }
+  function required(code, plan) {
+    const g = GROUPS.find(x => x.code === code);
+    if (!plan && g.WIL !== g.IS) return null;
+    return plan === 'WIL' ? g.WIL : g.IS;
+  }
+  function compute(st) {
+    const R = rows(st);
+    // per semester (Excel row 84) — includes planning grades
+    const sems = {};
+    for (const sem of SEMS) {
+      let cr = 0, gp = 0, ca = 0, any = false;
+      for (const r of R) for (const a of r.att) if (a.s === sem) {
+        any = true; cr += r.credit; const g = gOf(a); if (!g) continue;
+        gp += (g.point || 0) * r.credit; ca += (g.isCal ? 1 : 0) * r.credit;
+      }
+      if (any) sems[sem] = { credit: cr, gp, ca, gpa: ca ? round2(gp / ca) : null };
+    }
+    // GPA (rows 87-92): current excludes planning; planning includes all
+    function gpa(filter, withPlan) {
+      let gp = 0, ca = 0;
+      for (const r of R) { if (!filter(r)) continue; for (const a of r.att) { if (a.p && !withPlan) continue; const g = gOf(a); if (!g) continue; gp += (g.point || 0) * r.credit; ca += (g.isCal ? 1 : 0) * r.credit; } }
+      return { gp, ca, gpa: ca ? round2(gp / ca) : 0 };
+    }
+    const all = () => true, major = r => inRange(r.group, 2200);
+    const G = { cur: gpa(all, false), plan: gpa(all, true), majorCur: gpa(major, false), majorPlan: gpa(major, true) };
+    // credits earned (rows 95-115): a course counts once if any attempt has isKeep
+    const kept = (r, withPlan) => r.att.some(a => (withPlan || !a.p) && gOf(a) && gOf(a).isKeep);
+    function credits(filter) {
+      let cur = 0, plan = 0;
+      for (const r of R) if (filter(r)) { if (kept(r, false)) cur += r.credit; if (kept(r, true)) plan += r.credit; }
+      return { cur, plan };
+    }
+    const groups = {};
+    for (const g of GROUPS) { const c = credits(r => inRange(r.group, g.code)); groups[g.code] = { req: required(g.code, st.plan), ...c }; }
+    const tops = GROUPS.filter(g => g.code % 1000 === 0);
+    const reqW = tops.reduce((a, g) => a + g.WIL, 0), reqI = tops.reduce((a, g) => a + g.IS, 0);
+    const total = { req: (!st.plan && reqW !== reqI) ? null : (st.plan === 'WIL' ? reqW : reqI), cur: tops.reduce((a, g) => a + groups[g.code].cur, 0), plan: tops.reduce((a, g) => a + groups[g.code].plan, 0) };
+    const lvl300 = { req: 36, ...credits(r => inRange(r.group, 2200) && r.mode >= 300) };
+    const lvl400 = { req: 18, ...credits(r => inRange(r.group, 2200) && r.mode >= 400) };
+    return { sems, gpa: G, groups, total, lvl300, lvl400 };
+  }
+  return { SUB, GR, GROUPS, SEMS, upper, inRange, required, compute, round2 };
+}
+if (typeof module !== 'undefined') module.exports = { makeEngine };
+
+const E = makeEngine(D);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const IC = {
+ cap:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+ globe:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+ settings:'<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+ book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>',
+ users:'<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/>',
+ chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
+ monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+ bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+ layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+ target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+ folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+ star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+ bookmark:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+ compass:'<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>',
+ sparkle:'<path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 15v4"/><path d="M17 17h4"/>',
+ circle:'<circle cx="12" cy="12" r="9"/>',
+ 'check-c':'<circle cx="12" cy="12" r="10"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+ 'x-c':'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+ 'plus-c':'<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+ pencil:'<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+ undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+ eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ trend:'<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>',
+ calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+ list:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+ calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M8 16h.01"/><path d="M12 16h.01"/><path d="M16 16h.01"/>',
+ x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+ restore:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+ trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+ cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+ award:'<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
+ down:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+ chev:'<path d="m6 9 6 6 6-6"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>'
+};
+document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true">' + Object.entries(IC).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('') + '</svg>');
+const ic = (n, c) => `<svg class="ic ${c || ''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+
+/* ---------- motion core: every value animates from where it was last shown ---------- */
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const PREV = {};
+const twFrom = (key, to, init) => { const f = key in PREV ? PREV[key] : init; PREV[key] = to; return f; };
+// markup helper: start at the previous value, settle() moves it to the new one so CSS transitions run
+const tw = (key, prop, to, unit, init) => `style="${prop}:${twFrom(key, to, init)}${unit}" data-tw="${prop}|${to}${unit}"`;
+// run after the start state has painted; the timer covers tabs where animation frames are paused
+const nextFrame = fn => { let done = false; const go = () => { if (!done) { done = true; fn(); } }; requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 80); };
+const twx = (key, p) => { const f = twFrom(key, p, 0); return `style="transform:translateX(${f - 100}%)" data-tw="transform|translateX(${p - 100}%)"`; };
+const twy = (key, p) => { const f = twFrom(key, p, 0); return `style="transform:translateY(${100 - f}%)" data-tw="transform|translateY(${100 - p}%)"`; };
+let quiet = false; // set while expanding a card so its chips don't all pop at once
+function settle(root) {
+  const els = (root || document).querySelectorAll('[data-tw]'); if (!els.length) return;
+  nextFrame(() => els.forEach(e => { const [p, v] = e.dataset.tw.split('|'); e.style.setProperty(p, v); e.removeAttribute('data-tw'); }));
+}
+const replay = (el, cls) => { if (!el || RM.matches) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+// cross-fade with the View Transitions API where it exists; the timer guarantees the update even if no frame is painted
+const vt = fn => {
+  let ran = false; const once = () => { if (!ran) { ran = true; fn(); } };
+  if (!document.startViewTransition || RM.matches || document.hidden) return once();
+  try { const tr = document.startViewTransition(once); for (const p of [tr.ready, tr.finished, tr.updateCallbackDone]) if (p) p.catch(() => {}); } catch (e) { once(); }
+  setTimeout(once, 400);
+};
+// chips / rows that are new since the last paint of the same area get an entrance animation
+const SEEN = { view: null, sheet: null }, NEXT = { view: new Set(), sheet: new Set() };
+const isNew = (ns, k) => { NEXT[ns].add(k); return !quiet && SEEN[ns] !== null && !SEEN[ns].has(k); };
+const commit = ns => { SEEN[ns] = NEXT[ns]; NEXT[ns] = new Set(); };
+
+/* ---------- dropdown ---------- */
+const DDS = {}; let ddOpen = null;
+function dd(id, opts, val, onChange, cls, lead) {
+  DDS[id] = { opts: opts.map(o => [String(o[0]), o[1], o[2]]), val: String(val), onChange };
+  const cur = DDS[id].opts.find(o => o[0] === String(val));
+  return `<button type="button" class="dd ${cls || ''}" id="${id}" aria-haspopup="listbox" aria-expanded="false">${lead || ''}<span class="dd-v">${esc(cur ? cur[1] : '')}</span>${ic('chev', 'dd-c')}</button>`;
+}
+function ddOpenMenu(btn) {
+  const d = DDS[btn.id]; if (!d) return;
+  const m = $('ddm');
+  m.innerHTML = d.opts.map(([v, l, sub], i) => `<button type="button" role="option" class="ddo" data-v="${esc(v)}" aria-selected="${v === d.val}" style="--i:${Math.min(i, 12)}"><span>${esc(l)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${v === d.val ? ic('check', 'ddk') : ''}</button>`).join('');
+  m.classList.remove('on', 'up'); m.style.maxHeight = ''; m.style.minWidth = Math.max(180, btn.offsetWidth) + 'px';
+  const r = btn.getBoundingClientRect(), full = m.scrollHeight, below = innerHeight - r.bottom - 12, up = below < Math.min(full, 340) && r.top > below;
+  const maxH = Math.max(120, Math.min(340, (up ? r.top : below) - 12)), mh = Math.min(full, maxH);
+  m.style.maxHeight = maxH + 'px';
+  const mw = m.offsetWidth; let left = r.left; if (left + mw > innerWidth - 12) left = Math.max(12, r.right - mw);
+  m.style.left = left + 'px'; m.style.top = (up ? r.top - mh - 8 : r.bottom + 8) + 'px';
+  m.style.transformOrigin = `${Math.round(r.left + r.width / 2 - left)}px ${up ? '100%' : '0'}`;
+  if (up) m.classList.add('up');
+  btn.setAttribute('aria-expanded', 'true'); ddOpen = btn;
+  const sel = m.querySelector('[aria-selected=true]'); if (sel) sel.scrollIntoView({ block: 'nearest' });
+  void m.offsetWidth; m.classList.add('on'); (sel || m.querySelector('.ddo')).focus({ preventScroll: true });
+}
+function ddClose(focusBtn) {
+  if (!ddOpen) return; const b = ddOpen; ddOpen = null;
+  b.setAttribute('aria-expanded', 'false'); $('ddm').classList.remove('on');
+  if (focusBtn) b.focus({ preventScroll: true });
+}
+function ddPick(v) {
+  const b = ddOpen; if (!b) return; const d = DDS[b.id];
+  ddClose(true);
+  if (v === d.val) return;
+  d.val = v; const o = d.opts.find(x => x[0] === v); b.querySelector('.dd-v').textContent = o ? o[1] : '';
+  replay(b.querySelector('.dd-v'), 'swap');
+  d.onChange(v);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.dd');
+  if (b) { e.preventDefault(); if (ddOpen === b) ddClose(true); else { ddClose(); ddOpenMenu(b); } return; }
+  const o = e.target.closest('.ddo'); if (o) return ddPick(o.dataset.v);
+  if (ddOpen && !e.target.closest('#ddm')) ddClose();
+});
+document.addEventListener('keydown', e => {
+  const b = e.target.closest && e.target.closest('.dd');
+  if (b && !ddOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); ddOpenMenu(b); return; }
+  if (!ddOpen) return;
+  const items = [...$('ddm').querySelectorAll('.ddo')], i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[Math.min(items.length - 1, i + 1)].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[Math.max(0, i - 1)].focus(); }
+  else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+  else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ddClose(true); }
+  else if (e.key === 'Tab') ddClose();
+}, true);
+addEventListener('resize', () => ddClose());
+document.addEventListener('scroll', e => { if (ddOpen && !(e.target.closest && e.target.closest('#ddm'))) ddClose(); }, true);
+
+/* ---------- i18n ---------- */
+const T = {
+th:{brand:'MMIT ตรวจหน่วยกิต',h1:'เรียนครบหรือยัง? เช็กได้ในที่เดียว',lede:'หลักสูตร MMIT ปรับปรุง 2565 · ใส่เกรดแต่ละวิชา ระบบคำนวณหน่วยกิตและเงื่อนไขจบให้ทันที',
+ ringTotal:'หน่วยกิตรวม',of:'จาก {n} หน่วยกิต',planLbl:'แผนการเรียน',WIL:'สหกิจศึกษา (WIL)',IS:'การศึกษาอิสระ (IS)',needPlan:'เลือกแผนการเรียนก่อน วิชาเอกบังคับ/เลือก และวิชาเฉพาะแผนจะคำนวณได้ถูกต้อง',
+ hNoPlan:'เริ่มจากเลือกแผนการเรียน',hDone:'ครบทุกเงื่อนไขจบการศึกษาแล้ว!',hPlanDone:'ถ้าเป็นไปตามแผน คุณจะเรียนครบ',hLeft:'ยังขาดอีก {n} หน่วยกิต',hCond:'เหลืออีก {n} เงื่อนไขที่ยังไม่ผ่าน',
+ sLeft:'นับเฉพาะเกรดจริง · รวมวิชาที่วางแผนไว้จะได้ {p} หน่วยกิต',sAll:'ผ่านแล้ว {k} จาก {n} เงื่อนไข',
+ gpax:'GPAX',major:'GPA วิชาเอก',earned:'หน่วยกิตที่ได้',planned:'รวมที่วางแผน',min2:'ขั้นต่ำ 2.00',withPlan:'ถ้ารวมแผน {v}',
+ tCourses:'รายวิชา',tSems:'ภาคเรียน',tCheck:'เงื่อนไขจบ',search:'ค้นหารหัสหรือชื่อวิชา',
+ cr:'{n} หน่วยกิต',su:'S/U',af:'A–F',onlyPlan:'เฉพาะแผน {p}',notInPlan:'ไม่นับในแผนนี้',choose1:'เลือก 1 วิชา',addCourse:'เพิ่มวิชา',addFree:'เพิ่มวิชาเลือกเสรี',
+ emptyGE:'ยังไม่ได้เพิ่มวิชาเลือกศึกษาทั่วไป',emptyMaj:'ยังไม่ได้เพิ่มวิชาเอกเลือก',emptyFree:'ยังไม่มีวิชาเลือกเสรี — เลือกเรียนวิชาใดก็ได้ในมหาวิทยาลัย',
+ needX:'{c}/{r}',planX:'+{p} ตามแผน',selPlan:'เลือกแผนก่อน',
+ sem:'ปี {y} · ภาค {t}',summer:'ปี {y} · ภาคฤดูร้อน',year:'ปีที่ {y}',term:'ภาค {t}',termS:'ฤดูร้อน',
+ semEmpty:'ยังไม่มีเกรด — แตะวิชาในแท็บ “รายวิชา” เพื่อใส่เกรด',semCr:'{n} หน่วยกิต',semGpa:'GPA {g}',chartT:'GPA รายภาค',
+ cond:'เงื่อนไข',req:'ต้องได้',now:'ตอนนี้',plan:'ถ้ารวมแผน',left:'ขาด',gpaxC:'GPAX ≥ 2.00',majC:'GPA วิชาเอก ≥ 2.00',lv300:'วิชาเอกระดับ 300 ขึ้นไป',lv400:'วิชาเอกระดับ 400 ขึ้นไป',totalC:'หน่วยกิตรวมทั้งหมด',
+ legendT:'ความหมายของเกรด',lgAF:'เกรดปกติ นับใน GPA (F ไม่ได้หน่วยกิต)',lgS:'ผ่าน (Satisfactory) ได้หน่วยกิต ไม่นับ GPA',lgU:'ไม่ผ่าน (Unsatisfactory)',lgW:'ถอนกระบวนวิชา',lgV:'ร่วมฟัง (Visitor) ไม่ได้หน่วยกิต',lgX:'ได้หน่วยกิตโดยไม่มีเกรด (CE, CP, CS, CT, CX)',lgP:'วางแผน — เกรดที่คาดไว้ นับเฉพาะตัวเลข “ถ้ารวมแผน”',
+ aboutT:'คำนวณอย่างไร',about:'สูตรทั้งหมดถอดมาจากไฟล์ grade-calculation-65-thai v0.0.7 แบบเดียวกันทุกประการ: วิชาที่เรียนซ้ำนับหน่วยกิตครั้งเดียวแต่ทุกครั้งนับใน GPA, วิชาเฉพาะแผนนับเมื่อเลือกแผนนั้น, GPA ปัดเศษ 2 ตำแหน่ง',
+ attT:'ผลการเรียน',noAtt:'ยังไม่มีเกรด',addAtt:'ใส่เกรด',semPick:'ภาคการศึกษา',gradePick:'แตะเกรดเพื่อบันทึก',planTog:'วางแผน (ยังไม่ได้เกรดจริง)',del:'ลบ',
+ addList:'เพิ่มลงรายการ',rmList:'นำออกจากรายการ',done:'เสร็จ',saved:'บันทึกแล้ว',removed:'ลบแล้ว',undo:'เลิกทำ',
+ freeT:'วิชาเลือกเสรี',fCode:'รหัสวิชา',fName:'ชื่อวิชา (ไม่บังคับ)',fCr:'หน่วยกิต',fSave:'บันทึกวิชา',fDel:'ลบวิชานี้',
+ menuT:'ข้อมูลของฉัน',mImp:'นำเข้าจากไฟล์ Excel เดิม',mImpS:'ดึงวิชาและเกรดจาก grade-calculation-65-thai.xlsx',mExp:'สำรองข้อมูล',mExpS:'บันทึกเป็นไฟล์ .json',mRes:'กู้คืนข้อมูล',mResS:'จากไฟล์ .json ที่สำรองไว้',mReset:'ล้างข้อมูลทั้งหมด',mResetS:'กลับเป็นค่าเริ่มต้นของหลักสูตร',
+ resetQ:'ล้างเกรดและวิชาที่เลือกทั้งหมด?',resetY:'ล้างข้อมูล',cancel:'ยกเลิก',importing:'กำลังอ่านไฟล์…',imported:'นำเข้า {n} วิชาแล้ว',impFail:'อ่านไฟล์ไม่ได้',copied:'คัดลอกข้อมูลแล้ว',
+ cloud:'ซิงก์กับบัญชีแล้ว',local:'บันทึกในเบราว์เซอร์นี้',foot:'ข้อมูลหลักสูตรจากไฟล์ v0.0.7 · ตรวจสอบกับฝ่ายทะเบียนเสมอก่อนยื่นจบ',
+ grp:{1000:'หมวดวิชาศึกษาทั่วไป',1100:'วิชาศึกษาทั่วไปบังคับ',1110:'ผู้เรียนรู้ (Learner Person)',1111:'ภาษาอังกฤษ 4',1112:'ผู้เรียนรู้ – วิชาเลือก',1120:'ผู้ร่วมสร้างสรรค์นวัตกรรม (Co-creator)',1130:'พลเมืองที่เข้มแข็ง (Active Citizen)',1200:'วิชาศึกษาทั่วไปเลือก',1210:'ผู้เรียนรู้',1220:'พลเมืองที่เข้มแข็ง',1230:'ผู้ร่วมสร้างสรรค์นวัตกรรม',2000:'หมวดวิชาเฉพาะ',2100:'วิชาแกน',2110:'สถิติ: 208262 หรือ 954241',2120:'วิชาแกนอื่น ๆ',2200:'วิชาเอก',2210:'วิชาเอกบังคับ',2220:'วิชาเอกเลือก',9000:'หมวดวิชาเลือกเสรี'}},
+en:{brand:'MMIT Credit Check',h1:'Are you ready to graduate?',lede:'MMIT curriculum 2022 (B.E. 2565) · Enter a grade for each course and every credit rule is checked instantly',
+ ringTotal:'Total credits',of:'of {n} credits',planLbl:'Study plan',WIL:'Work-Integrated Learning (WIL)',IS:'Independent Study (IS)',needPlan:'Choose your study plan first so major courses and plan-specific courses are counted correctly.',
+ hNoPlan:'Start by choosing your study plan',hDone:'Every graduation requirement is met!',hPlanDone:'If your plan works out, you will graduate',hLeft:'{n} credits to go',hCond:'{n} requirements still open',
+ sLeft:'Real grades only · with planned courses you reach {p} credits',sAll:'{k} of {n} requirements met',
+ gpax:'GPAX',major:'Major GPA',earned:'Credits earned',planned:'With plan',min2:'minimum 2.00',withPlan:'with plan {v}',
+ tCourses:'Courses',tSems:'Semesters',tCheck:'Requirements',search:'Search course code or name',
+ cr:'{n} credits',su:'S/U',af:'A–F',onlyPlan:'{p} plan only',notInPlan:'not counted in this plan',choose1:'choose 1',addCourse:'Add course',addFree:'Add free elective',
+ emptyGE:'No GE electives added yet',emptyMaj:'No major electives added yet',emptyFree:'No free electives yet — any course in the university counts',
+ needX:'{c}/{r}',planX:'+{p} planned',selPlan:'choose a plan',
+ sem:'Year {y} · Sem {t}',summer:'Year {y} · Summer',year:'Year {y}',term:'Semester {t}',termS:'Summer',
+ semEmpty:'No grades yet — tap a course in “Courses” to add one',semCr:'{n} credits',semGpa:'GPA {g}',chartT:'GPA by semester',
+ cond:'Requirement',req:'Need',now:'Now',plan:'With plan',left:'Short',gpaxC:'GPAX ≥ 2.00',majC:'Major GPA ≥ 2.00',lv300:'Major courses level 300+',lv400:'Major courses level 400+',totalC:'Total credits',
+ legendT:'What the grades mean',lgAF:'Letter grades, counted in GPA (F earns no credit)',lgS:'Satisfactory: earns credit, not in GPA',lgU:'Unsatisfactory',lgW:'Withdrawn',lgV:'Visitor (audit), no credit',lgX:'Credit without grade (CE, CP, CS, CT, CX)',lgP:'Planned: an expected grade, counted only in “with plan” figures',
+ aboutT:'How it is calculated',about:'Every formula is taken from grade-calculation-65-thai v0.0.7 exactly: a retaken course earns its credits once but every attempt counts in GPA, plan-specific courses count only in that plan, GPAs are rounded to 2 decimals.',
+ attT:'Results',noAtt:'No grade yet',addAtt:'Add a grade',semPick:'Semester',gradePick:'Tap a grade to save',planTog:'Planned (not graded yet)',del:'Delete',
+ addList:'Add to my list',rmList:'Remove from list',done:'Done',saved:'Saved',removed:'Removed',undo:'Undo',
+ freeT:'Free elective',fCode:'Course code',fName:'Course name (optional)',fCr:'Credits',fSave:'Save course',fDel:'Delete this course',
+ menuT:'My data',mImp:'Import from the old Excel file',mImpS:'Reads courses and grades from grade-calculation-65-thai.xlsx',mExp:'Back up',mExpS:'Save as a .json file',mRes:'Restore',mResS:'From a .json backup',mReset:'Clear everything',mResetS:'Back to the curriculum defaults',
+ resetQ:'Clear all grades and chosen courses?',resetY:'Clear data',cancel:'Cancel',importing:'Reading file…',imported:'Imported {n} courses',impFail:'Could not read that file',copied:'Data copied',
+ cloud:'Synced to your account',local:'Saved in this browser',foot:'Curriculum data from workbook v0.0.7 · always confirm with the registrar before applying to graduate',
+ grp:{1000:'General Education',1100:'GE – Required',1110:'Learner Person',1111:'English 4',1112:'Learner Person – Selected',1120:'Innovative Co-creator',1130:'Active Citizen',1200:'GE – Elective',1210:'Learner Person',1220:'Active Citizen',1230:'Innovative Co-creator',2000:'Field of Specialization',2100:'Core Courses',2110:'Statistics: 208262 or 954241',2120:'Other Core Courses',2200:'Major Courses',2210:'Major Required',2220:'Major Electives',9000:'Free Electives'}},
+zh:{brand:'MMIT 学分检查',h1:'你的学分够毕业了吗？',lede:'MMIT 2022（佛历2565）课程 · 为每门课填写成绩，系统立即检查所有毕业学分要求',
+ ringTotal:'总学分',of:'共 {n} 学分',planLbl:'学习方案',WIL:'工学结合 (WIL)',IS:'独立研究 (IS)',needPlan:'请先选择学习方案，专业必修/选修及方案专属课程才能正确计算。',
+ hNoPlan:'请先选择学习方案',hDone:'已满足全部毕业要求！',hPlanDone:'按计划完成即可毕业',hLeft:'还差 {n} 学分',hCond:'还有 {n} 项要求未达成',
+ sLeft:'仅计算实际成绩 · 加上计划课程可达 {p} 学分',sAll:'已达成 {k}/{n} 项要求',
+ gpax:'GPAX',major:'专业 GPA',earned:'已获学分',planned:'含计划',min2:'最低 2.00',withPlan:'含计划 {v}',
+ tCourses:'课程',tSems:'学期',tCheck:'毕业要求',search:'搜索课程代码或名称',
+ cr:'{n} 学分',su:'S/U',af:'A–F',onlyPlan:'仅限 {p} 方案',notInPlan:'本方案不计',choose1:'任选 1 门',addCourse:'添加课程',addFree:'添加自由选修',
+ emptyGE:'尚未添加通识选修课',emptyMaj:'尚未添加专业选修课',emptyFree:'尚无自由选修 — 全校任意课程均可',
+ needX:'{c}/{r}',planX:'计划 +{p}',selPlan:'请先选方案',
+ sem:'第{y}学年 · 第{t}学期',summer:'第{y}学年 · 暑期',year:'第{y}学年',term:'第{t}学期',termS:'暑期',
+ semEmpty:'暂无成绩 — 在“课程”中点击课程即可录入',semCr:'{n} 学分',semGpa:'GPA {g}',chartT:'各学期 GPA',
+ cond:'要求',req:'需要',now:'目前',plan:'含计划',left:'差额',gpaxC:'GPAX ≥ 2.00',majC:'专业 GPA ≥ 2.00',lv300:'300 级及以上专业课',lv400:'400 级及以上专业课',totalC:'总学分',
+ legendT:'成绩说明',lgAF:'等级成绩，计入 GPA（F 不获学分）',lgS:'通过，获学分，不计入 GPA',lgU:'未通过',lgW:'退课',lgV:'旁听，不获学分',lgX:'获学分但无等级 (CE, CP, CS, CT, CX)',lgP:'计划：预期成绩，仅计入“含计划”数据',
+ aboutT:'计算方式',about:'所有公式完全依照 grade-calculation-65-thai v0.0.7：重修课程学分只计一次但每次成绩都计入 GPA；方案专属课程仅在该方案下计算；GPA 四舍五入到两位小数。',
+ attT:'成绩记录',noAtt:'暂无成绩',addAtt:'录入成绩',semPick:'学期',gradePick:'点击成绩即保存',planTog:'计划中（尚无实际成绩）',del:'删除',
+ addList:'加入我的列表',rmList:'从列表移除',done:'完成',saved:'已保存',removed:'已删除',undo:'撤销',
+ freeT:'自由选修',fCode:'课程代码',fName:'课程名称（可选）',fCr:'学分',fSave:'保存课程',fDel:'删除此课程',
+ menuT:'我的数据',mImp:'从旧 Excel 文件导入',mImpS:'读取 grade-calculation-65-thai.xlsx 中的课程和成绩',mExp:'备份',mExpS:'保存为 .json 文件',mRes:'恢复',mResS:'从 .json 备份恢复',mReset:'清除全部数据',mResetS:'恢复课程默认设置',
+ resetQ:'清除所有成绩和已选课程？',resetY:'清除数据',cancel:'取消',importing:'正在读取文件…',imported:'已导入 {n} 门课程',impFail:'无法读取该文件',copied:'已复制数据',
+ cloud:'已同步到账户',local:'已保存在此浏览器',foot:'课程数据来自 v0.0.7 工作簿 · 申请毕业前请务必向教务处确认',
+ grp:{1000:'通识教育',1100:'通识必修',1110:'学习者素养',1111:'英语 4',1112:'学习者素养 – 选修',1120:'创新共创者',1130:'积极公民',1200:'通识选修',1210:'学习者素养',1220:'积极公民',1230:'创新共创者',2000:'专业教育',2100:'核心课程',2110:'统计：208262 或 954241',2120:'其他核心课程',2200:'专业课程',2210:'专业必修',2220:'专业选修',9000:'自由选修'}},
+my:{brand:'MMIT ခရက်ဒစ် စစ်ဆေးရန်',h1:'ဘွဲ့ရဖို့ ခရက်ဒစ် ပြည့်ပြီလား?',lede:'MMIT ၂၀၂၂ (ဗုဒ္ဓသက္ကရာဇ် ၂၅၆၅) သင်ရိုး · ဘာသာတစ်ခုချင်းစီ၏ အမှတ်ကို ထည့်ပါ၊ ဘွဲ့ရရန် စည်းကမ်းအားလုံးကို ချက်ချင်း စစ်ပေးမည်',
+ ringTotal:'စုစုပေါင်း ခရက်ဒစ်',of:'{n} ခရက်ဒစ်အနက်',planLbl:'သင်ယူမှု အစီအစဉ်',WIL:'အလုပ်နှင့်ပေါင်းစပ် သင်ယူမှု (WIL)',IS:'ကိုယ်ပိုင် လေ့လာမှု (IS)',needPlan:'မေဂျာဘာသာများနှင့် အစီအစဉ်သီးသန့် ဘာသာများကို မှန်ကန်စွာ တွက်ရန် အစီအစဉ်ကို အရင်ရွေးပါ။',
+ hNoPlan:'သင်ယူမှု အစီအစဉ်ကို အရင်ရွေးပါ',hDone:'ဘွဲ့ရရန် လိုအပ်ချက်အားလုံး ပြည့်မီပြီ!',hPlanDone:'အစီအစဉ်အတိုင်း ဖြစ်ပါက ဘွဲ့ရပါမည်',hLeft:'နောက်ထပ် {n} ခရက်ဒစ် လိုသေးသည်',hCond:'မပြည့်မီသေးသော လိုအပ်ချက် {n} ခု',
+ sLeft:'အမှန်တကယ် အမှတ်များသာ · စီစဉ်ထားသည်များ ပါက {p} ခရက်ဒစ်',sAll:'လိုအပ်ချက် {n} ခုအနက် {k} ခု ပြည့်မီ',
+ gpax:'GPAX',major:'မေဂျာ GPA',earned:'ရရှိပြီး ခရက်ဒစ်',planned:'အစီအစဉ်ပါ',min2:'အနည်းဆုံး 2.00',withPlan:'အစီအစဉ်ပါ {v}',
+ tCourses:'ဘာသာများ',tSems:'စာသင်ကာလ',tCheck:'လိုအပ်ချက်',search:'ဘာသာကုဒ် သို့မဟုတ် အမည် ရှာရန်',
+ cr:'{n} ခရက်ဒစ်',su:'S/U',af:'A–F',onlyPlan:'{p} သီးသန့်',notInPlan:'ဤအစီအစဉ်တွင် မရေတွက်',choose1:'တစ်ခု ရွေးရန်',addCourse:'ဘာသာ ထည့်ရန်',addFree:'လွတ်လပ်ရွေးချယ်ဘာသာ ထည့်ရန်',
+ emptyGE:'GE ရွေးချယ်ဘာသာ မထည့်ရသေးပါ',emptyMaj:'မေဂျာ ရွေးချယ်ဘာသာ မထည့်ရသေးပါ',emptyFree:'လွတ်လပ်ရွေးချယ်ဘာသာ မရှိသေးပါ — တက္ကသိုလ်ရှိ မည်သည့်ဘာသာမဆို ရသည်',
+ needX:'{c}/{r}',planX:'စီစဉ်ထား +{p}',selPlan:'အစီအစဉ် ရွေးပါ',
+ sem:'နှစ် {y} · ကာလ {t}',summer:'နှစ် {y} · နွေရာသီ',year:'နှစ် {y}',term:'ကာလ {t}',termS:'နွေရာသီ',
+ semEmpty:'အမှတ် မရှိသေးပါ — “ဘာသာများ” တွင် ဘာသာကို နှိပ်၍ ထည့်ပါ',semCr:'{n} ခရက်ဒစ်',semGpa:'GPA {g}',chartT:'စာသင်ကာလအလိုက် GPA',
+ cond:'လိုအပ်ချက်',req:'လို',now:'ယခု',plan:'အစီအစဉ်ပါ',left:'လိုသေး',gpaxC:'GPAX ≥ 2.00',majC:'မေဂျာ GPA ≥ 2.00',lv300:'အဆင့် 300 နှင့်အထက် မေဂျာ',lv400:'အဆင့် 400 နှင့်အထက် မေဂျာ',totalC:'စုစုပေါင်း ခရက်ဒစ်',
+ legendT:'အမှတ်များ၏ အဓိပ္ပာယ်',lgAF:'အက္ခရာအမှတ်၊ GPA တွင် ထည့်တွက် (F သည် ခရက်ဒစ် မရ)',lgS:'အောင် — ခရက်ဒစ်ရ၊ GPA မတွက်',lgU:'မအောင်',lgW:'ဘာသာ နုတ်ထွက်',lgV:'နားထောင်သူ (Visitor)၊ ခရက်ဒစ် မရ',lgX:'အမှတ်မပါဘဲ ခရက်ဒစ်ရ (CE, CP, CS, CT, CX)',lgP:'စီစဉ်ထား — မျှော်မှန်း အမှတ်၊ “အစီအစဉ်ပါ” ကိန်းဂဏန်းတွင်သာ ထည့်တွက်',
+ aboutT:'တွက်ချက်ပုံ',about:'ဖော်မြူလာအားလုံးကို grade-calculation-65-thai v0.0.7 အတိုင်း တိကျစွာ ယူထားသည် — ပြန်ယူသောဘာသာ၏ ခရက်ဒစ်ကို တစ်ကြိမ်သာ ရေတွက်သော်လည်း ကြိမ်တိုင်း GPA တွင် ပါသည်၊ အစီအစဉ်သီးသန့် ဘာသာများကို ထိုအစီအစဉ်တွင်သာ ရေတွက်သည်၊ GPA ကို ဒသမ 2 နေရာ ပိုင်းဖြတ်သည်။',
+ attT:'ရလဒ်များ',noAtt:'အမှတ် မရှိသေးပါ',addAtt:'အမှတ် ထည့်ရန်',semPick:'စာသင်ကာလ',gradePick:'သိမ်းရန် အမှတ်ကို နှိပ်ပါ',planTog:'စီစဉ်ထား (အမှတ် မရသေး)',del:'ဖျက်',
+ addList:'စာရင်းထဲ ထည့်ရန်',rmList:'စာရင်းမှ ဖယ်ရန်',done:'ပြီးပြီ',saved:'သိမ်းပြီး',removed:'ဖျက်ပြီး',undo:'ပြန်ပြင်',
+ freeT:'လွတ်လပ်ရွေးချယ်ဘာသာ',fCode:'ဘာသာကုဒ်',fName:'ဘာသာအမည် (မဖြစ်မနေ မဟုတ်)',fCr:'ခရက်ဒစ်',fSave:'ဘာသာ သိမ်းရန်',fDel:'ဤဘာသာကို ဖျက်ရန်',
+ menuT:'ကျွန်ုပ်၏ ဒေတာ',mImp:'Excel ဖိုင်ဟောင်းမှ တင်သွင်းရန်',mImpS:'grade-calculation-65-thai.xlsx မှ ဘာသာနှင့် အမှတ်များကို ဖတ်သည်',mExp:'အရန်သိမ်းရန်',mExpS:'.json ဖိုင်အဖြစ် သိမ်းရန်',mRes:'ပြန်ယူရန်',mResS:'.json အရန်ဖိုင်မှ',mReset:'အားလုံး ရှင်းလင်းရန်',mResetS:'သင်ရိုး မူလအခြေအနေသို့',
+ resetQ:'အမှတ်နှင့် ရွေးထားသော ဘာသာအားလုံးကို ရှင်းမလား?',resetY:'ဒေတာ ရှင်းရန်',cancel:'မလုပ်တော့',importing:'ဖိုင် ဖတ်နေသည်…',imported:'ဘာသာ {n} ခု တင်သွင်းပြီး',impFail:'ဖိုင်ကို ဖတ်၍ မရပါ',copied:'ဒေတာ ကူးယူပြီး',
+ cloud:'အကောင့်နှင့် ချိတ်ဆက်ပြီး',local:'ဤဘရောက်ဇာတွင် သိမ်းထား',foot:'သင်ရိုးဒေတာ v0.0.7 · ဘွဲ့လျှောက်မီ မှတ်ပုံတင်ဌာနနှင့် အမြဲ အတည်ပြုပါ',
+ grp:{1000:'အထွေထွေ ပညာရေး',1100:'အထွေထွေ – မဖြစ်မနေ',1110:'သင်ယူသူ (Learner Person)',1111:'အင်္ဂလိပ် 4',1112:'သင်ယူသူ – ရွေးချယ်',1120:'ဆန်းသစ်တီထွင် ပူးပေါင်းဖန်တီးသူ',1130:'တက်ကြွသော နိုင်ငံသား',1200:'အထွေထွေ – ရွေးချယ်',1210:'သင်ယူသူ',1220:'တက်ကြွသော နိုင်ငံသား',1230:'ဆန်းသစ်တီထွင် ပူးပေါင်းဖန်တီးသူ',2000:'အထူးပြု ဘာသာရပ်',2100:'အခြေခံ အဓိကဘာသာ',2110:'စာရင်းအင်း: 208262 သို့မဟုတ် 954241',2120:'အခြား အခြေခံဘာသာ',2200:'မေဂျာ ဘာသာများ',2210:'မေဂျာ မဖြစ်မနေ',2220:'မေဂျာ ရွေးချယ်',9000:'လွတ်လပ် ရွေးချယ်ဘာသာ'}}
+};
+Object.assign(T.th, { unmetT: 'ยังไม่ผ่าน', metT: 'ผ่านแล้ว ({n})', allMet: 'ผ่านครบทุกเงื่อนไขแล้ว', passC: 'ผ่าน {k} จาก {n} วิชา' });
+Object.assign(T.en, { unmetT: 'Still open', metT: 'Met ({n})', allMet: 'Every requirement is met', passC: '{k} of {n} courses passed' });
+Object.assign(T.zh, { unmetT: '尚未达成', metT: '已达成（{n}）', allMet: '已满足全部要求', passC: '已通过 {k}/{n} 门' });
+Object.assign(T.my, { unmetT: 'မပြည့်မီသေး', metT: 'ပြည့်မီပြီ ({n})', allMet: 'လိုအပ်ချက်အားလုံး ပြည့်မီပြီ', passC: 'ဘာသာ {n} ခုအနက် {k} ခု အောင်' });
+const ICN = {1000:['globe','#34aadc'],1100:['book','#007aff'],1110:['user','#5856d6'],1111:['chat','#af52de'],1112:['monitor','#5ac8fa'],1120:['bulb','#ff9500'],1130:['users','#34c759'],1200:['layers','#ff2d55'],1210:['user','#5856d6'],1220:['users','#34c759'],1230:['bulb','#ff9500'],2000:['target','#ff3b30'],2100:['grid','#007aff'],2110:['chart','#5ac8fa'],2120:['folder','#5856d6'],2200:['star','#ff9500'],2210:['bookmark','#ff2d55'],2220:['compass','#34c759'],9000:['sparkle','#af52de']};
+const ICON = new Proxy({}, { get: (o, c) => { const x = ICN[c] || ['circle', '#8e8e93']; return `<span class="tile" style="--c:${x[1]}">${ic(x[0])}</span>`; } });
+let L = 'th';
+const t = (k, v) => { let s = T[L][k] ?? T.en[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
+const gname = c => T[L].grp[c] || T.en.grp[c];
+const semLabel = s => { const [y, tm] = s.split('/'); return tm === '3' ? t('summer', {y}) : t('sem', {y, t: tm}); };
+const f2 = x => (Math.round(x * 100) / 100).toFixed(2);
+
+/* ---------- state ---------- */
+const KEY = 'mmit65.progress.v1';
+const blank = () => ({ v: 1, plan: '', att: {}, added: [], free: [], lastSem: '1/1', updatedAt: 0 });
+function normalize(o) {
+  const s = Object.assign(blank(), o || {});
+  if (!['', 'WIL', 'IS'].includes(s.plan)) s.plan = '';
+  const att = {};
+  for (const c in (s.att || {})) if (E.SUB[c] && Array.isArray(s.att[c])) { const a = s.att[c].filter(x => x && E.SEMS.includes(x.s) && E.GR[x.g]).map(x => ({ s: x.s, g: x.g, p: !!x.p })); if (a.length) att[c] = a; }
+  s.att = att;
+  s.added = (Array.isArray(s.added) ? s.added : []).filter(c => E.SUB[c]);
+  s.free = (Array.isArray(s.free) ? s.free : []).map((f, i) => ({ id: String(f.id || ('f' + Date.now() + i)), code: String(f.code || '').slice(0, 12), name: String(f.name || '').slice(0, 120), credit: Math.min(6, Math.max(1, +f.credit || 3)), att: (f.att || []).filter(x => x && E.SEMS.includes(x.s) && E.GR[x.g]).map(x => ({ s: x.s, g: x.g, p: !!x.p })) }));
+  if (!E.SEMS.includes(s.lastSem)) s.lastSem = '1/1';
+  return s;
+}
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = normalize(JSON.parse(raw)); } catch (e) {}
+try { const l = localStorage.getItem('mmit65.lang'); if (T[l]) L = l; else { const n = (navigator.language || '').slice(0, 2); if (T[n]) L = n; } } catch (e) {}
+let undoSnap = null, cloud = null, cloudBusy = false, cloudDirty = false, saveTimer = null;
+function persist(touch = true) {
+  if (touch) S.updatedAt = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (cloud && touch) { cloudDirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(pushCloud, 1200); }
+}
+async function pushCloud() {
+  if (!cloud || cloudBusy || !cloudDirty) return;
+  cloudBusy = true; cloudDirty = false;
+  try { await cloud.set({ json: JSON.stringify(S), updatedAt: S.updatedAt }); } catch (e) { cloudDirty = true; }
+  cloudBusy = false; if (cloudDirty) saveTimer = setTimeout(pushCloud, 1500);
+}
+let dirty = false;
+const sheetIsOpen = () => $('sheet').classList.contains('on');
+// while the sheet is up, the page behind it is hidden: rebuild it after the sheet closes so animations stay smooth
+function update() { if (sheetIsOpen()) dirty = true; else render(); }
+function mutate(fn, msg, undoable) {
+  const before = JSON.stringify(S);
+  fn(); persist(); update();
+  if (undoable) undoSnap = before;
+  toast(msg || t('saved'), undoable);
+}
+
+/* ---------- helpers ---------- */
+const attOf = key => key.startsWith('f:') ? (S.free.find(f => 'f:' + f.id === key) || {}).att || [] : (S.att[key.slice(2)] || []);
+function setAtt(key, list) {
+  list.sort((a, b) => E.SEMS.indexOf(a.s) - E.SEMS.indexOf(b.s));
+  if (key.startsWith('f:')) { const f = S.free.find(x => 'f:' + x.id === key); if (f) f.att = list; }
+  else { const c = key.slice(2); if (list.length) S.att[c] = list; else delete S.att[c]; }
+}
+const isPass = a => { const g = E.GR[a.g]; return g && g.isKeep && !(a.p && !g.type); };
+const isFail = a => a.g === 'F' || a.g === 'U';
+function statusEmoji(att, owner) {
+  const h = statusIcon(att); if (!owner) return h;
+  const k = 'st:' + owner, chg = k in PREV && PREV[k] !== h; PREV[k] = h;
+  return chg ? h + '<!--chg-->' : h;
+}
+function statusIcon(att) {
+  if (!att.length) return ic('circle', 'st-none');
+  if (att.some(a => !a.p && isPass(a))) return ic('check-c', 'st-ok');
+  if (att.some(a => a.p && isPass(a))) return ic('pencil', 'st-plan');
+  const last = att[att.length - 1];
+  if (isFail(last)) return ic('x-c', 'st-bad'); if (last.g === 'W') return ic('undo', 'st-none'); if (last.g === 'V') return ic('eye', 'st-none'); return ic('clock', 'st-none');
+}
+const chip = (a, owner, ns) => `<span class="chip ${a.p ? 'plan' : isPass(a) ? 'pass' : isFail(a) ? 'fail' : ''} ${owner && isNew(ns || 'view', owner + '|' + a.s + '|' + a.g + '|' + (a.p ? 1 : 0)) ? 'new' : ''}">${esc(a.s)} · ${esc(a.g)}</span>`;
+const LARGE = new Set([1200, 1210, 1220, 1230, 2220]);
+const parentOf = c => { let p = null; for (const g of E.GROUPS) if (g.code !== c && E.inRange(c, g.code) && (!p || g.code > p)) p = g.code; return p; };
+const kids = c => E.GROUPS.filter(g => parentOf(g.code) === c).map(g => g.code);
+const subsOf = c => D.subjects.filter(r => r[3] === c).map(r => E.SUB[r[0]]);
+const shown = s => !LARGE.has(s.group) || S.added.includes(s.code) || S.att[s.code];
+
+/* ---------- rings & hero ---------- */
+let R = null;
+const RINGS = [[100, 'var(--r1)'], [79, 'var(--r2)'], [58, 'var(--r3)']];
+function renderRings() {
+  const svg = $('rings');
+  if (!svg.querySelector('.arc')) svg.innerHTML = RINGS.map(([r, col], i) => { const C = 2 * Math.PI * r;
+    return `<circle cx="120" cy="120" r="${r}" fill="none" stroke="${col}" stroke-opacity=".16" stroke-width="16"/>
+      <circle class="arc" id="ap${i}" cx="120" cy="120" r="${r}" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round" transform="rotate(-90 120 120)" style="stroke-dasharray:0 ${C};stroke-opacity:0"/>
+      <circle class="arc" id="ac${i}" cx="120" cy="120" r="${r}" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round" transform="rotate(-90 120 120)" style="stroke-dasharray:0 ${C};stroke-opacity:0"/>`; }).join('');
+  const vals = [[R.total.cur, R.total.plan, 126], [R.groups[1000].cur, R.groups[1000].plan, 30], [R.groups[2000].cur, R.groups[2000].plan, 90]];
+  nextFrame(() => vals.forEach(([cur, pl, req], i) => {
+    const C = 2 * Math.PI * RINGS[i][0], fc = Math.min(1, cur / req) * C, fp = Math.min(1, pl / req) * C;
+    const a = $('ap' + i), b = $('ac' + i);
+    a.style.strokeDasharray = `${fp} ${C}`; a.style.strokeOpacity = fp > 0 ? .38 : 0;
+    b.style.strokeDasharray = `${fc} ${C}`; b.style.strokeOpacity = fc > 0 ? 1 : 0;
+  }));
+}
+let firstPaint = true;
+const COUNT = {};
+function countTo(el, to, dec) {
+  const key = el.id, from = twFrom('n:' + key, to, 0), fmt = v => dec ? v.toFixed(dec) : String(Math.round(v));
+  cancelAnimationFrame(COUNT[key]);
+  if (RM.matches || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 1100;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = fmt(from + (to - from) * e); if (k < 1) COUNT[key] = requestAnimationFrame(step); };
+  COUNT[key] = requestAnimationFrame(step);
+}
+function conditions() {
+  const out = [];
+  for (const g of E.GROUPS) { const x = R.groups[g.code]; if (x.req === null || x.req > 0) out.push({ key: g.code, name: gname(g.code), depth: depth(g.code), req: x.req, cur: x.cur, plan: x.plan }); }
+  out.push({ key: 'total', name: t('totalC'), depth: 0, req: R.total.req, cur: R.total.cur, plan: R.total.plan, strong: true });
+  out.push({ key: 'l300', name: t('lv300'), depth: 0, req: 36, cur: R.lvl300.cur, plan: R.lvl300.plan });
+  out.push({ key: 'l400', name: t('lv400'), depth: 0, req: 18, cur: R.lvl400.cur, plan: R.lvl400.plan });
+  out.push({ key: 'gpax', name: t('gpaxC'), depth: 0, req: 2, cur: R.gpa.cur.gpa, plan: R.gpa.plan.gpa, gpa: true });
+  out.push({ key: 'mgpa', name: t('majC'), depth: 0, req: 2, cur: R.gpa.majorCur.gpa, plan: R.gpa.majorPlan.gpa, gpa: true });
+  out.forEach(o => { o.ok = o.req !== null && o.cur >= o.req; o.okPlan = o.req !== null && o.plan >= o.req; });
+  return out;
+}
+function depth(c) { let d = 0, p = parentOf(c); while (p) { d++; p = parentOf(p); } return d; }
+function renderHero() {
+  renderRings();
+  countTo($('ringNum'), R.total.cur, 0);
+  $('totLbl').textContent = t('ringTotal');
+  const lg = [['var(--r2)', gname(1000), R.groups[1000].cur, 30], ['var(--r3)', gname(2000), R.groups[2000].cur, 90], ['var(--ink3)', gname(9000), R.groups[9000].cur, 6]];
+  $('legend').innerHTML = lg.map(([c, n, v, r]) => `<div><i style="background:${c}"></i>${esc(n)}<span>${v}/${r}</span></div>`).join('');
+  const C = conditions(), open = C.filter(c => !c.ok), openPlan = C.filter(c => !c.okPlan);
+  let h, sub, hi = 'clock';
+  if (!S.plan) { hi = 'down'; h = t('hNoPlan'); sub = t('sAll', { k: C.length - open.length, n: C.length }); }
+  else if (!open.length) { hi = 'award'; h = t('hDone'); sub = t('sAll', { k: C.length, n: C.length }); }
+  else if (!openPlan.length) { hi = 'sparkle'; h = t('hPlanDone'); sub = t('sAll', { k: C.length - open.length, n: C.length }); }
+  else { const left = Math.max(0, 126 - R.total.cur); h = left > 0 ? t('hLeft', { n: left }) : t('hCond', { n: open.length }); sub = t('sLeft', { p: R.total.plan }); }
+  if (PREV.hl !== hi + h) { $('headline').innerHTML = ic(hi) + esc(h); if (PREV.hl !== undefined) replay($('headline'), 'swap'); PREV.hl = hi + h; }
+  if ($('subline').textContent !== sub) { $('subline').textContent = sub; replay($('subline'), 'swap'); }
+  $('planLbl').textContent = t('planLbl');
+  segment($('planSeg'), [['WIL', t('WIL')], ['IS', t('IS')]], S.plan, v => { if (v !== S.plan) mutate(() => { S.plan = v; }); });
+  $('warnBox').innerHTML = `${ic('alert')}<span>${esc(t('needPlan'))}</span>`; $('planWarn').classList.toggle('gone', !!S.plan);
+  const g = R.gpa;
+  const stats = [['gpax', g.cur, g.plan, true], ['major', g.majorCur, g.majorPlan, true], ['earned', { gpa: R.total.cur }, { gpa: R.total.plan }, false]];
+  if (!$('st-gpax')) $('stats').innerHTML = stats.map(([k]) => `<div class="stat"><small id="sl-${k}"></small><b id="st-${k}">0</b><em id="se-${k}"></em></div>`).join('');
+  for (const [k, c, p, isG] of stats) {
+    $('sl-' + k).textContent = t(k);
+    $('se-' + k).textContent = (isG ? t('min2') + ' · ' : '') + t('withPlan', { v: isG ? f2(p.gpa) : p.gpa });
+    const el = $('st-' + k); el.className = isG && c.ca ? (c.gpa >= 2 ? 'ok' : 'bad') : '';
+    countTo(el, c.gpa, isG ? 2 : 0);
+  }
+}
+function segment(el, opts, val, on) {
+  const sig = opts.map(o => o.join('~')).join('|'), i = opts.findIndex(o => o[0] === val), key = 'seg:' + el.id;
+  let th = el.querySelector('.thumb');
+  if (el.dataset.sig !== sig || !th) {
+    el.innerHTML = opts.map(([v, l, ico]) => `<button type="button" data-v="${v}">${ico ? ic(ico) : ''}${esc(l)}</button>`).join('') + '<span class="thumb"></span>';
+    el.dataset.sig = sig; th = el.querySelector('.thumb');
+    th.style.width = `calc((100% - 6px) / ${opts.length})`;
+    const f = key in PREV ? PREV[key] : i;           // fresh DOM: start where the pill was last time
+    th.style.transition = 'none'; th.style.transform = `translateX(${Math.max(0, f) * 100}%)`; th.style.opacity = f < 0 ? 0 : 1; void th.offsetWidth; th.style.transition = '';
+  }
+  PREV[key] = i;
+  el.querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === val); b.onclick = () => on(b.dataset.v); });
+  nextFrame(() => { th.style.transform = `translateX(${Math.max(0, i) * 100}%)`; th.style.opacity = i < 0 ? 0 : 1; });
+}
+
+/* ---------- views ---------- */
+let tab = 'courses', query = '', animNext = true;
+const TABS = ['courses', 'sems', 'check'];
+const tabOpts = () => [['courses', t('tCourses'), 'book'], ['sems', t('tSems'), 'calendar'], ['check', t('tCheck'), 'list']];
+function switchTab(v) {
+  if (v === tab) return;
+  const view = $('view'), dir = TABS.indexOf(v) > TABS.indexOf(tab) ? 1 : -1;
+  tab = v; segment($('tabSeg'), tabOpts(), tab, switchTab);
+  const tabsEl = $('tabSeg').closest('.tabs'), barH = getComputedStyle(tabsEl).position === 'fixed' ? 0 : tabsEl.offsetHeight;
+  const anchor = view.getBoundingClientRect().top + scrollY - 56 - barH - 8;
+  if (RM.matches) { render(); return; }
+  view.classList.remove('enter'); view.style.setProperty('--dx', (-dir * 28) + 'px'); view.classList.add('leave');
+  if (scrollY > anchor + 4) scrollTo({ top: anchor, behavior: 'smooth' });
+  clearTimeout(view._t); view._t = setTimeout(() => {
+    view.classList.remove('leave'); view.style.setProperty('--dx', (dir * 28) + 'px'); animNext = true; render();
+  }, 160);
+}
+const LANGS = [['th', 'ไทย', 'Thai'], ['en', 'English'], ['zh', '中文', 'Chinese'], ['my', 'မြန်မာ', 'Burmese']];
+function setLang(v) { vt(() => { L = v; try { localStorage.setItem('mmit65.lang', L); } catch (x) {} render(); refreshSheet(); if (sheetCtx && sheetCtx.type === 'menu') menuSheet(); }); }
+let OPEN = new Set();
+try { OPEN = new Set(JSON.parse(localStorage.getItem('mmit65.open') || '[]')); } catch (e) {}
+const saveOpen = () => { try { localStorage.setItem('mmit65.open', JSON.stringify([...OPEN])); } catch (e) {} };
+const BODY = {};
+function acc(key, head, bodyFn) {
+  const open = OPEN.has(key); BODY[key] = bodyFn;
+  return `<div class="acc card ${open ? 'open' : ''}" data-acc="${esc(key)}"><button type="button" class="acc-h" aria-expanded="${open}">${head}${ic('chev', 'acc-c')}</button><div class="acc-b"><div class="acc-in">${open ? bodyFn() : ''}</div></div></div>`;
+}
+function toggleAcc(el) {
+  const key = el.dataset.acc, b = el.querySelector('.acc-b'), inn = b.firstElementChild, open = !OPEN.has(key);
+  if (open) OPEN.add(key); else OPEN.delete(key); saveOpen();
+  const h0 = b.offsetHeight;
+  if (open) { quiet = true; inn.innerHTML = BODY[key] ? BODY[key]() : ''; quiet = false; settle(inn); }
+  el.classList.toggle('open', open); el.querySelector('.acc-h').setAttribute('aria-expanded', open);
+  if (RM.matches) { if (!open) inn.innerHTML = ''; return; }
+  const h1 = open ? inn.offsetHeight : 0;
+  b.style.height = h0 + 'px'; void b.offsetHeight; b.style.height = h1 + 'px';
+  clearTimeout(b._t); b._t = setTimeout(() => { b.style.height = ''; if (!OPEN.has(key)) inn.innerHTML = ''; }, 400);
+}
+const accHead = (iconHtml, title, sub, x, key) => `${iconHtml}<span class="acc-t"><b>${esc(title)}</b><small>${sub}</small>${x && x.req ? barHtml(x, 'h' + key) : ''}</span>`;
+function barHtml(x, key, style) {
+  if (x.req === null) return `<div class="barnum">${esc(t('selPlan'))}</div>`;
+  const pc = Math.min(100, x.cur / x.req * 100), pp = Math.min(100, x.plan / x.req * 100);
+  return `<div class="bar ${x.cur >= x.req ? 'done' : ''}" ${style ? `style="${style}"` : ''}><i class="pl" ${twx('bp:' + key, pp)}></i><i class="cu" ${twx('bc:' + key, pc)}></i></div>`;
+}
+function needTxt(x) { if (x.req === null) return esc(t('selPlan')); let s = '' + t('needX', { c: x.cur, r: x.req }); if (x.plan > x.cur) s += ' · ' + t('planX', { p: x.plan - x.cur }); return esc(s); }
+function rowHtml(s) {
+  const att = S.att[s.code] || [], off = s.plan && s.plan !== S.plan;
+  const tags = [`<span class="tag">${esc(t('cr', { n: s.credit }))}</span>`];
+  if (s.type === 'SU') tags.push(`<span class="tag">${t('su')}</span>`);
+  if (s.plan) tags.push(`<span class="tag w">${esc(t('onlyPlan', { p: s.plan }))}${off && S.plan ? ' · ' + esc(t('notInPlan')) : ''}</span>`);
+  const st = statusEmoji(att, s.code);
+  return `<button class="row ${off ? 'off' : ''}" data-k="c:${s.code}"><span class="em ${st.endsWith('<!--chg-->') ? 'chg' : ''}">${st}</span><span class="tx"><span class="nm">${esc(s.name)}</span><span class="meta"><span>${s.code}</span>${tags.join('')}</span></span><span class="chips">${att.map(a => chip(a, s.code)).join('')}</span></button>`;
+}
+function freeRow(f) {
+  const st = statusEmoji(f.att, 'f' + f.id);
+  return `<button class="row" data-k="f:${esc(f.id)}"><span class="em ${st.endsWith('<!--chg-->') ? 'chg' : ''}">${st}</span><span class="tx"><span class="nm">${esc(f.name || f.code || t('freeT'))}</span><span class="meta"><span>${esc(f.code)}</span><span class="tag">${esc(t('cr', { n: f.credit }))}</span></span></span><span class="chips">${f.att.map(a => chip(a, 'f' + f.id)).join('')}</span></button>`;
+}
+function block(c, top) {
+  const x = R.groups[c], ks = kids(c), subs = subsOf(c).filter(shown);
+  let h = top ? '<div class="block">' : `<div class="block sub"><div class="bh"><h3>${ICON[c]} ${esc(gname(c))}${[1111, 1112, 1120, 2110].includes(c) ? ` <span class="dim">· ${esc(t('choose1'))}</span>` : ''}</h3>${x.req ? `<span class="need">${needTxt(x)}</span>` : ''}</div>${x.req || x.req === null ? barHtml(x, c) : ''}`;
+  h += subs.map(rowHtml).join('');
+  if (c === 1200) {
+    let any = false;
+    for (const k of ks) { const ss = subsOf(k).filter(shown); if (!ss.length) continue; any = true; h += `<div class="lbl">${ICON[k]} ${esc(gname(k))}</div>` + ss.map(rowHtml).join(''); }
+    if (!any) h += `<div class="empty">${esc(t('emptyGE'))}</div>`;
+    h += `<button class="add" data-pick="1200">${ic('plus')}${esc(t('addCourse'))}</button>`;
+  } else {
+    for (const k of ks) h += block(k, false);
+    if (c === 2220) { if (!subs.length) h += `<div class="empty">${esc(t('emptyMaj'))}</div>`; h += `<button class="add" data-pick="2220">${ic('plus')}${esc(t('addCourse'))}</button>`; }
+  }
+  return h + '</div>';
+}
+function viewCourses() {
+  let h = `<label class="search">${ic('search')}<input id="q" type="search" placeholder="${esc(t('search'))}" value="${esc(query)}" autocomplete="off"></label>`;
+  if (query.trim()) {
+    const q = query.trim().toLowerCase();
+    const hits = D.subjects.map(r => E.SUB[r[0]]).filter(s => s.code.includes(q) || s.name.toLowerCase().includes(q));
+    const fh = S.free.filter(f => (f.code + ' ' + f.name).toLowerCase().includes(q));
+    return h + `<div class="card">${hits.map(rowHtml).join('') + fh.map(freeRow).join('') || `<div class="empty">—</div>`}</div>`;
+  }
+  const passCount = codes => { let k = 0; for (const c of codes) if ((S.att[c] || []).some(a => !a.p && isPass(a))) k++; return k; };
+  const codesIn = c => D.subjects.filter(r => E.inRange(r[3], c)).map(r => r[0]).filter(cd => shown(E.SUB[cd]));
+  for (const top of [1000, 2000]) {
+    const x = R.groups[top];
+    h += `<section class="sec"><div class="sechead"><h2>${ICON[top]} ${esc(gname(top))}</h2><span class="barnum">${needTxt(x)}</span>${barHtml(x, 's' + top, 'flex:1 1 140px;max-width:320px;margin:0 0 8px')}</div><div class="accs">`;
+    h += kids(top).map(k => { const cs = codesIn(k); return acc('g' + k, accHead(ICON[k], gname(k), needTxt(R.groups[k]) + (cs.length ? ' · ' + esc(t('passC', { k: passCount(cs), n: cs.length })) : ''), R.groups[k], k), () => block(k, true)); }).join('');
+    h += '</div></section>';
+  }
+  const fx = R.groups[9000];
+  h += `<section class="sec"><div class="accs">` + acc('g9000', accHead(ICON[9000], gname(9000), needTxt(fx), fx, 9000),
+    () => `${S.free.length ? S.free.map(freeRow).join('') : `<div class="empty">${esc(t('emptyFree'))}</div>`}<button class="add" data-free="new">${ic('plus')}${esc(t('addFree'))}</button>`) + '</div></section>';
+  return h;
+}
+function viewSems() {
+  const ks = Object.keys(R.sems);
+  if (!ks.length) return `<div class="card"><div class="empty">${esc(t('semEmpty'))}</div></div>`;
+  const list = [];
+  for (const s of D.subjects) for (const a of (S.att[s[0]] || [])) list.push({ s: a.s, a, name: s[1], code: s[0], cr: E.SUB[s[0]].plan && E.SUB[s[0]].plan !== S.plan ? 0 : s[2] });
+  for (const f of S.free) for (const a of f.att) list.push({ s: a.s, a, name: f.name || f.code, code: f.code, cr: f.credit });
+  const chart = `<div class="card"><div class="bh"><h3>${ic('trend')} ${esc(t('chartT'))}</h3></div><div class="chart">${ks.map(s => { const g = R.sems[s].gpa; return `<div class="col"><span class="v">${g === null ? '–' : g.toFixed(2)}</span><div class="trk"><div class="b" ${twy('sb:' + s, g === null ? 2 : Math.max(3, g / 4 * 100))}></div></div><small>${esc(s)}</small></div>`; }).join('')}</div></div>`;
+  return `<div class="stack">` + chart + `<div class="accs">` + ks.map(s => { const x = R.sems[s];
+    return acc('s' + s, accHead(`<span class="tile" style="--c:#007aff">${ic('calendar')}</span>`, semLabel(s), esc(t('semCr', { n: x.credit })) + ' · ' + esc(t('semGpa', { g: x.gpa === null ? '–' : x.gpa.toFixed(2) }))),
+      () => list.filter(i => i.s === s).map(i => `<div class="semline"><span>${esc(i.code)} · ${esc(i.name)}</span>${chip(i.a, i.code)}</div>`).join('')); }).join('') + `</div></div>`;
+}
+function viewCheck() {
+  const C = conditions(), fmt = (o, v) => o.gpa ? f2(v) : v, met = C.filter(o => o.ok), open = C.filter(o => !o.ok);
+  const row = o => { const par = typeof o.key === 'number' ? parentOf(o.key) : null;
+    return `<div class="cr">${o.ok ? ic('check-c', 'st-ok') : o.okPlan ? ic('pencil', 'st-plan') : ic('circle', 'st-none')}<span class="nm">${esc(o.name)}${par ? `<small>${esc(gname(par))}</small>` : ''}</span><span class="v ${o.ok ? 'ok' : ''}">${fmt(o, o.cur)}${o.req === null ? '' : ` / ${fmt(o, o.req)}`}${o.plan !== o.cur ? `<small>${esc(t('withPlan', { v: fmt(o, o.plan) }))}</small>` : ''}</span></div>`; };
+  const sumX = { req: C.length, cur: met.length, plan: C.filter(o => o.okPlan).length };
+  let h = `<div class="stack"><div class="card"><div class="sum"><b>${met.length}<span class="dim" style="font-size:18px;font-weight:600"> / ${C.length}</span></b>${barHtml(sumX, 'sum')}</div><p class="dim" style="margin:8px 0 0">${esc(t('sAll', { k: met.length, n: C.length }))}</p></div>`;
+  h += open.length ? `<div class="card"><div class="bh"><h3>${ic('clock')} ${esc(t('unmetT'))}</h3></div>${open.map(row).join('')}</div>` : `<div class="card"><div class="bh"><h3>${ic('award', 'st-ok')} ${esc(t('allMet'))}</h3></div></div>`;
+  h += `<div class="accs">`;
+  if (met.length) h += acc('cMet', accHead(`<span class="tile" style="--c:#34c759">${ic('check-c')}</span>`, t('metT', { n: met.length }), ''), () => met.map(row).join(''));
+  h += acc('cLegend', accHead(`<span class="tile" style="--c:#5856d6">${ic('info')}</span>`, t('legendT'), ''), () => `<div class="lg">
+    <b>A … F</b><span>${esc(t('lgAF'))}</span><b>S</b><span>${esc(t('lgS'))}</span><b>U</b><span>${esc(t('lgU'))}</span><b>W</b><span>${esc(t('lgW'))}</span><b>V</b><span>${esc(t('lgV'))}</span><b>X</b><span>${esc(t('lgX'))}</span><b>${ic('pencil', 'st-plan')}</b><span>${esc(t('lgP'))}</span></div>`);
+  h += acc('cAbout', accHead(`<span class="tile" style="--c:#8e8e93">${ic('calc')}</span>`, t('aboutT'), ''), () => `<p class="dim" style="margin:0">${esc(t('about'))}</p>`);
+  return h + `</div></div>`;
+}
+
+/* ---------- sheets ---------- */
+let sheetCtx = null;
+let openTimer;
+function openSheet(html, ctx) {
+  ddClose(); const sh = $('sheet'), wasOn = sh.classList.contains('on');
+  sheetCtx = ctx || null; SEEN.sheet = null; NEXT.sheet = new Set();
+  if (wasOn) { swapSheet(`<div class="grab"></div>` + html, true); return; }
+  sh.style.height = ''; sh.innerHTML = `<div class="grab"></div>` + html; sh.scrollTop = 0;
+  bindSheet(); commit('sheet');
+  replay(sh, 'opening'); clearTimeout(openTimer); openTimer = setTimeout(() => sh.classList.remove('opening'), 800);
+  void sh.offsetWidth; sh.classList.add('on'); $('scrim').classList.add('on');
+}
+function closeSheet() {
+  ddClose(); $('sheet').classList.remove('on'); $('scrim').classList.remove('on'); sheetCtx = null;
+  if (dirty) { dirty = false; clearTimeout(closeSheet._t); closeSheet._t = setTimeout(render, 540); }
+}
+// replace the sheet's content and glide its height instead of jumping
+function swapSheet(html, fresh) {
+  const sh = $('sheet'), h0 = sh.offsetHeight, sc = sh.scrollTop;
+  sh.style.height = ''; sh.innerHTML = html; bindSheet(); commit('sheet');
+  sh.scrollTop = fresh ? 0 : sc;
+  if (fresh) { replay(sh, 'opening'); clearTimeout(openTimer); openTimer = setTimeout(() => sh.classList.remove('opening'), 800); }
+  if (RM.matches) return;
+  const h1 = sh.offsetHeight; if (Math.abs(h1 - h0) < 2) return;
+  if (innerWidth < 700) { sh.style.transition = 'none'; sh.style.transform = `translate(-50%,${h1 - h0}px)`; void sh.offsetHeight; sh.style.transition = ''; sh.style.transform = ''; return; }
+  sh.style.height = h0 + 'px'; void sh.offsetHeight; sh.style.height = h1 + 'px';
+  clearTimeout(sh._ht); sh._ht = setTimeout(() => { sh.style.height = ''; }, 450);
+}
+function refreshSheet() { if (!sheetCtx) return; if (sheetCtx.type === 'course') courseSheet(sheetCtx.key, true); if (sheetCtx.type === 'pick') pickSheet(sheetCtx.group, true); }
+function gradesFor(type) { return type === 'AF' ? ['A','B+','B','C+','C','D+','D','F','W','V','X'] : type === 'SU' ? ['S','U','W','V','X'] : ['A','B+','B','C+','C','D+','D','F','S','U','W','V','X']; }
+function courseSheet(key, keep) {
+  const isF = key.startsWith('f:');
+  const f = isF ? S.free.find(x => 'f:' + x.id === key) : null;
+  const s = isF ? null : E.SUB[key.slice(2)];
+  if (isF && !f && key !== 'f:new') return closeSheet();
+  const att = isF ? (f ? f.att : []) : attOf(key);
+  const sem = (sheetCtx && sheetCtx.sem) || S.lastSem, plan = sheetCtx ? !!sheetCtx.plan : false;
+  const [y, tm] = sem.split('/');
+  let h = `<button class="x" data-close aria-label="close">${ic('x')}</button>`;
+  if (isF) {
+    h += `<h3>${ICON[9000]} ${esc(t('freeT'))}</h3><div class="lbl">${esc(t('fCode'))}</div><input class="fld" id="fCode" maxlength="12" inputmode="numeric" value="${esc(f ? f.code : '')}">
+      <div class="lbl">${esc(t('fName'))}</div><input class="fld" id="fName" maxlength="120" value="${esc(f ? f.name : '')}">
+      <div class="lbl">${esc(t('fCr'))}</div>${dd('fCr', [1, 2, 3, 4, 5, 6].map(n => [n, t('cr', { n })]), f ? f.credit : 3, () => {}, 'full')}`;
+    if (!f) return openSheet(h + `<button class="btn p" id="fSave">${esc(t('fSave'))}</button>`, { type: 'course', key, sem, plan });
+  } else {
+    h += `<h3>${esc(s.name)}</h3><div class="meta" style="display:flex;gap:6px;flex-wrap:wrap;color:var(--ink2);font-size:14px"><span>${s.code}</span><span class="tag">${esc(t('cr', { n: s.credit }))}</span><span class="tag">${s.type === 'SU' ? 'S/U' : 'A–F'}</span><span class="tag">${ICON[s.group]} ${esc(gname(s.group))}</span>${s.plan ? `<span class="tag w">${esc(t('onlyPlan', { p: s.plan }))}</span>` : ''}</div>`;
+  }
+  h += `<div class="lbl">${esc(t('attT'))}</div>` + (att.length ? att.map(a => `<div class="att ${isNew('sheet', 'row|' + key + '|' + a.s + '|' + a.g + '|' + a.p) ? 'new' : ''}">${chip(a)}<span>${esc(semLabel(a.s))}${a.p ? ' · ' + ic('pencil', 'st-plan') : ''}</span><button class="del" data-del="${esc(a.s)}">${esc(t('del'))}</button></div>`).join('') : `<div class="empty">${esc(t('noAtt'))}</div>`);
+  h += `<div class="lbl">${esc(t('semPick'))}</div><div class="semsel">${dd('sy', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => [n, t('year', { y: n })]), y, v => setSem(v + '/' + sheetCtx.sem.split('/')[1]))}<div class="seg" id="st"></div></div>`;
+  const cur = att.find(a => a.s === sem), selKey = key + '|' + sem + '|' + (cur ? cur.g + cur.p : ''), just = keep && PREV.gsel !== undefined && PREV.gsel !== selKey && cur; PREV.gsel = selKey;
+  h += `<label class="tog"><input type="checkbox" class="sw" id="pl" ${plan ? 'checked' : ''}><span>${ic('pencil', 'st-plan')} ${esc(t('planTog'))}</span></label>`;
+  h += `<div class="lbl">${esc(t('gradePick'))}</div><div class="gg">${gradesFor(isF ? '' : s.type).map(g => `<button class="gb ${cur && cur.g === g && cur.p === plan ? 'sel' + (just ? ' just' : '') : ''}" data-g="${g}" ${plan && ['W','V','X'].includes(g) ? 'disabled' : ''}>${g}</button>`).join('')}</div>`;
+  if (isF) h += `<button class="btn s" id="fSave">${esc(t('fSave'))}</button><button class="btn d" id="fDel">${esc(t('fDel'))}</button>`;
+  else if (LARGE.has(s.group)) h += S.added.includes(s.code) || S.att[s.code] ? `<button class="btn d" id="rmList">${esc(t('rmList'))}</button>` : `<button class="btn s" id="addList">${ic('plus')} ${esc(t('addList'))}</button>`;
+  h += `<button class="btn p" data-close>${esc(t('done'))}</button>`;
+  if (keep && $('sheet').classList.contains('on')) { sheetCtx = { type: 'course', key, sem, plan }; swapSheet(`<div class="grab"></div>` + h); }
+  else openSheet(h, { type: 'course', key, sem, plan });
+}
+// semester / planning switches update the open sheet in place so their own animations can play
+function setSem(sem) { sheetCtx.sem = sem; S.lastSem = sem; persist(false); syncGrades(); }
+function syncGrades() {
+  if (!sheetCtx || sheetCtx.type !== 'course') return;
+  const cur = attOf(sheetCtx.key).find(a => a.s === sheetCtx.sem), p = sheetCtx.plan;
+  PREV.gsel = sheetCtx.key + '|' + sheetCtx.sem + '|' + (cur ? cur.g + cur.p : '');
+  $('sheet').querySelectorAll('.gb').forEach(b => { const g = b.dataset.g; b.disabled = p && ['W', 'V', 'X'].includes(g); b.classList.remove('just'); b.classList.toggle('sel', !!cur && cur.g === g && cur.p === p); });
+}
+function pickSheet(group, keep) {
+  const codes = D.subjects.filter(r => E.inRange(r[3], group)).map(r => E.SUB[r[0]]);
+  let h = `<button class="x" data-close aria-label="close">${ic('x')}</button><h3>${ICON[group]} ${esc(gname(group))}</h3><label class="search" style="background:var(--card2);margin-top:12px">${ic('search')}<input id="pq" type="search" placeholder="${esc(t('search'))}" autocomplete="off"></label><div class="pick" id="pickList">`;
+  let lastG = null;
+  for (const s of codes) {
+    if (group === 1200 && s.group !== lastG) { lastG = s.group; h += `<div class="lbl">${ICON[s.group]} ${esc(gname(s.group))}</div>`; }
+    const on = S.added.includes(s.code) || !!S.att[s.code];
+    h += `<button class="pk" data-add="${s.code}" data-s="${esc((s.code + ' ' + s.name).toLowerCase())}"><span><b style="font-weight:500">${esc(s.name)}</b><br><span class="dim">${s.code} · ${esc(t('cr', { n: s.credit }))}${s.type === 'SU' ? ' · S/U' : ''}</span></span><span class="ck">${on ? ic('check-c', 'st-ok') : ic('plus-c', 'st-add')}</span></button>`;
+  }
+  h += `</div><button class="btn p" data-close>${esc(t('done'))}</button>`;
+  if (keep) { const sc = $('pickList') ? $('pickList').scrollTop : 0, q = $('pq') ? $('pq').value : ''; sheetCtx = { type: 'pick', group }; swapSheet(`<div class="grab"></div>` + h); $('pickList').scrollTop = sc; $('pq').value = q; filterPick(); }
+  else openSheet(h, { type: 'pick', group });
+}
+function filterPick() { const q = ($('pq').value || '').trim().toLowerCase(); $('pickList').querySelectorAll('.pk').forEach(b => b.hidden = q && !b.dataset.s.includes(q)); }
+function menuSheet() {
+  const items = [['upload', 'mImp', 'mImpS', 'imp', '#34c759'], ['download', 'mExp', 'mExpS', 'exp', '#007aff'], ['restore', 'mRes', 'mResS', 'res', '#ff9500'], ['trash', 'mReset', 'mResetS', 'reset', '#ff3b30']];
+  openSheet(`<button class="x" data-close aria-label="close">${ic('x')}</button><h3>${esc(t('menuT'))}</h3><p class="dim" style="margin:4px 0 8px">${ic(cloud ? 'cloud' : 'monitor')} ${esc(cloud ? t('cloud') : t('local'))}</p>` + items.map(([e, a, b, k, c]) => `<button class="mi" data-m="${k}"><span class="tile" style="--c:${c}">${ic(e)}</span><div>${esc(t(a))}<small>${esc(t(b))}</small></div></button>`).join(''), { type: 'menu' });
+}
+function bindSheet() {
+  const sh = $('sheet');
+  sh.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheet);
+  const ctx = sheetCtx;
+  if (ctx && ctx.type === 'course') {
+    const k = ctx.key;
+    const readSem = () => sheetCtx.sem;
+    if ($('st')) { const segTerm = v => segment($('st'), [['1', t('term', { t: 1 })], ['2', t('term', { t: 2 })], ['3', t('termS')]], v, nv => { setSem(sheetCtx.sem.split('/')[0] + '/' + nv); segTerm(nv); }); segTerm(sheetCtx.sem.split('/')[1]); }
+    if ($('pl')) $('pl').onchange = () => { sheetCtx.plan = $('pl').checked; syncGrades(); };
+    sh.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+      const sem = readSem(), p = $('pl').checked, g = b.dataset.g;
+      S.lastSem = sem;
+      mutate(() => { const list = attOf(k).filter(a => a.s !== sem); list.push({ s: sem, g, p }); setAtt(k, list); if (k.startsWith('c:') && LARGE.has(E.SUB[k.slice(2)].group) && !S.added.includes(k.slice(2))) S.added.push(k.slice(2)); }, `${t('saved')} · ${g}`);
+      courseSheet(k, true);
+    });
+    sh.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { mutate(() => setAtt(k, attOf(k).filter(a => a.s !== b.dataset.del)), t('removed'), true); courseSheet(k, true); });
+    if ($('addList')) $('addList').onclick = () => { mutate(() => S.added.push(k.slice(2))); courseSheet(k, true); };
+    if ($('rmList')) $('rmList').onclick = () => { const c = k.slice(2); mutate(() => { S.added = S.added.filter(x => x !== c); delete S.att[c]; }, t('removed'), true); closeSheet(); };
+    if ($('fSave')) $('fSave').onclick = () => {
+      const code = $('fCode').value.trim(), name = $('fName').value.trim(), credit = +DDS.fCr.val;
+      if (k === 'f:new') { const id = 'f' + Date.now().toString(36); mutate(() => S.free.push({ id, code, name, credit, att: [] })); courseSheet('f:' + id, true); }
+      else { mutate(() => { const f = S.free.find(x => 'f:' + x.id === k); f.code = code; f.name = name; f.credit = credit; }); courseSheet(k, true); }
+    };
+    if ($('fDel')) $('fDel').onclick = () => { mutate(() => { S.free = S.free.filter(x => 'f:' + x.id !== k); }, t('removed'), true); closeSheet(); };
+  }
+  if (ctx && ctx.type === 'pick') {
+    $('pq').oninput = filterPick;
+    sh.querySelectorAll('[data-add]').forEach(b => b.onclick = () => courseSheet('c:' + b.dataset.add));
+  }
+  if (ctx && ctx.type === 'menu') sh.querySelectorAll('[data-m]').forEach(b => b.onclick = () => menuAct(b.dataset.m));
+  if (ctx && ctx.type === 'confirm') { $('yes').onclick = () => { const b = JSON.stringify(S); const lang = L; S = blank(); persist(); render(); undoSnap = b; closeSheet(); toast(t('removed'), true); L = lang; }; }
+}
+
+/* ---------- menu actions ---------- */
+async function menuAct(k) {
+  if (k === 'imp') { $('fileX').value = ''; $('fileX').click(); }
+  if (k === 'res') { $('fileJ').value = ''; $('fileJ').click(); }
+  if (k === 'reset') openSheet(`<h3>${esc(t('resetQ'))}</h3><button class="btn d" id="yes">${esc(t('resetY'))}</button><button class="btn s" data-close>${esc(t('cancel'))}</button>`, { type: 'confirm' });
+  if (k === 'exp') {
+    const data = JSON.stringify(S, null, 2), filename = 'mmit65-backup.json';
+    try { const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; if (dl) { await dl.save({ filename, data }); toast(t('saved')); return; } } catch (e) {}
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
+    try { await navigator.clipboard.writeText(data); toast(t('copied')); } catch (e) {}
+  }
+}
+function parseExcelRows(rows, plan) {
+  // rows: sheet "calculation" as array of arrays (row 1 = header). Course in D, remark in F, grades L..AO, plan in D88.
+  const st = blank(); st.plan = ['WIL', 'IS'].includes(String(plan || '').trim()) ? String(plan).trim() : '';
+  let n = 0;
+  for (let r = 1; r < Math.min(rows.length, 83); r++) {
+    const row = rows[r] || []; let code = row[3]; if (code === undefined || code === null || code === '') continue;
+    code = String(code).trim(); if (/^\d+$/.test(code)) code = code.padStart(6, '0');
+    const att = [];
+    for (let c = 11; c <= 40; c++) { let v = row[c]; if (v === undefined || v === null || v === '') continue; v = String(v).trim().toUpperCase(); // Excel MATCH is case-insensitive: "X" is the grade X, "xA"/"XA" is planned A
+      let g = v, p = false; if (!E.GR[g] && /^X./.test(v)) { g = v.slice(1); p = true; } if (E.GR[g]) att.push({ s: E.SEMS[c - 11], g, p }); }
+    const fm = /^FREE-0?(\d)$/i.exec(code);
+    if (fm) { st.free.push({ id: 'x' + r, code: String(row[5] ?? '').trim(), name: '', credit: +fm[1], att }); n++; continue; }
+    if (!E.SUB[code]) continue;
+    if (att.length) { st.att[code] = (st.att[code] || []).concat(att); }
+    if (LARGE.has(E.SUB[code].group) && !st.added.includes(code)) st.added.push(code);
+    if (att.length || LARGE.has(E.SUB[code].group) || [1111, 1112, 1120, 2110].includes(E.SUB[code].group)) n++;
+  }
+  return { st: normalize(st), n };
+}
+function loadXlsxLib() {
+  return new Promise((ok, no) => { if (window.XLSX) return ok(); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+}
+$('fileX').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return; closeSheet(); toast(t('importing'));
+  try {
+    await loadXlsxLib();
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const ws = wb.Sheets['calculation']; if (!ws) throw 0;
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+    const plan = (rows[87] || [])[3];
+    const { st, n } = parseExcelRows(rows, plan);
+    const before = JSON.stringify(S); st.lastSem = S.lastSem; S = st; persist(); render(); undoSnap = before; toast(t('imported', { n }), true);
+  } catch (err) { toast(t('impFail')); }
+};
+$('fileJ').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return; closeSheet();
+  try { const o = JSON.parse(await file.text()); const before = JSON.stringify(S); S = normalize(o); persist(); render(); undoSnap = before; toast(t('saved'), true); } catch (err) { toast(t('impFail')); }
+};
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg, undo) {
+  $('toastTx').textContent = msg; const b = $('toastBtn'); b.hidden = !undo; b.textContent = t('undo');
+  $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), undo ? 5000 : 1800);
+}
+$('toastBtn').onclick = () => { if (!undoSnap) return; S = normalize(JSON.parse(undoSnap)); undoSnap = null; persist(); update(); refreshSheet(); $('toast').classList.remove('on'); };
+
+/* ---------- render ---------- */
+function render() {
+  R = E.compute(S);
+  document.documentElement.lang = L;
+  if (!DDS.lang || DDS.lang.val !== L) $('langSlot').innerHTML = dd('lang', LANGS, L, setLang, 'pill', ic('globe'));
+  $('brand').textContent = t('brand'); $('h1').textContent = t('h1'); $('lede').textContent = t('lede'); $('foot').textContent = t('foot');
+  document.title = t('brand');
+  renderHero();
+  segment($('tabSeg'), tabOpts(), tab, switchTab);
+  const v = $('view'), hadFocus = document.activeElement && document.activeElement.id === 'q';
+  v.innerHTML = tab === 'courses' ? viewCourses() : tab === 'sems' ? viewSems() : viewCheck();
+  for (const k of (SEEN.view || [])) NEXT.view.add(k); // remember chips from other tabs too
+  commit('view');
+  if (animNext) { replay(v, 'enter'); animNext = false; }
+  settle(v);
+  if ($('q')) { $('q').oninput = e => { query = e.target.value; const pos = e.target.selectionStart; render(); const q = $('q'); q.focus(); q.setSelectionRange(pos, pos); }; if (hadFocus) $('q').focus(); }
+}
+$('view').addEventListener('click', e => {
+  const hd = e.target.closest('.acc-h'); if (hd) return toggleAcc(hd.parentElement);
+  const r = e.target.closest('[data-k]'); if (r) { sheetCtx = null; return courseSheet(r.dataset.k); }
+  const p = e.target.closest('[data-pick]'); if (p) return pickSheet(+p.dataset.pick);
+  const f = e.target.closest('[data-free]'); if (f) { sheetCtx = null; return courseSheet('f:new'); }
+});
+document.body.appendChild($('ddm'));
+$('menuBtn').onclick = menuSheet;
+$('scrim').onclick = closeSheet;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ddOpen) closeSheet(); });
+$('view').style.setProperty('--dx', '0px');
+render();
+
+/* ---------- optional cloud sync (Claude artifact runtime) ---------- */
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const db = await window.claude.use('db'), user = await window.claude.use('user');
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    const ref = db.collection('data/users/' + id).doc('progress');
+    const snap = await ref.get();
+    if (snap.exists) {
+      const d = snap.data();
+      if ((d.updatedAt || 0) > (S.updatedAt || 0)) { try { S = normalize(JSON.parse(d.json)); persist(false); render(); } catch (e) {} }
+      cloud = ref; if ((S.updatedAt || 0) > (d.updatedAt || 0)) { cloudDirty = true; pushCloud(); }
+    } else if (!snap.metadata || !snap.metadata.fromCache) {
+      cloud = ref; if (S.updatedAt) { cloudDirty = true; pushCloud(); }
+    }
+  } catch (e) {}
+})();
+window.__mmit = { parseExcelRows, compute: s => E.compute(s), get S() { return S; } };
+}
+</script>
+</body>
+</html>
